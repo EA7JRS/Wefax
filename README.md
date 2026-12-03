@@ -200,6 +200,8 @@ La interfaz web y el receptor no se ejecutan como `root`. El puerto, la direcci�
 
 **Receptor compartido.** Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «Sin equipo», lo tiene otro programa (Navtex, SDRconnect, SDR++) o está desconectado; lo reintenta cada 15 segundos. Con [Navtex](https://github.com/EA7JRS/Navtex) puede turnarse solo: pestaña Receptor, «Compartir el equipo con Navtex».
 
+**SDRconnect y el CAT del rotor.** SDRconnect tiene dos programas sobre el mismo SDRplay: el modo servidor (`SDRconnect --server`, puerto 50000) y la API WebSocket (`SDRconnect_headless --websocket_port=5454`), que es la que usa el CAT de [APRS LoRa+ Rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor). Ninguno puede ir a la vez que un receptor de Wefax con ese SDRplay: si el rotor contesta `catset: rejected`, lo más probable es que Wefax tenga el receptor y SDRconnect esté parado. Para tenerlo todo a la vez, Wefax necesita otro receptor (RTL-SDR, HackRF o KiwiSDR). Detalle en [CAT.md del rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor/blob/main/docs/CAT.md#sdrconnect-en-linux-sin-pantalla-dos-programas-y-dos-puertos).
+
 Registro en vivo: `journalctl -u wefax-receiver -f`
 
 ## Comandos
