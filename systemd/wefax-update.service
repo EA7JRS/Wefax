@@ -1,0 +1,13 @@
+# Wefax: looks for a newer version or installs it, as asked from the web interface
+# (EA7JRS/Wefax). Runs as root because it installs the programs and restarts the services;
+# the code is fetched and compiled as the owner of its folder. Installed by
+# tools/instalar-servicios.sh; started by wefax-update.path.
+[Unit]
+Description=Weather facsimile (WEFAX): update from git
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/share/wefax/actualizar.sh
+TimeoutStartSec=1800

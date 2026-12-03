@@ -17,6 +17,8 @@
  *   GET  /api/settings               the settings
  *   POST /api/settings/<name>/<value>      changes one (header X-Wefax needed)
  *   POST /api/charts/keep/<id>/<0|1>       tags a chart to be kept (header X-Wefax needed)
+ *   GET  /api/update                 is there a newer version, and how an update is going
+ *   POST /api/update/check | install        asks the helper (root, started by systemd) to look or to update
  *   GET  /chart/<id>.png             a chart
  *   GET  /live.png                   the chart being received
  *   anything else: a file of the interface (WEB_ROOT)
@@ -43,12 +45,16 @@
 #include "../receiver/schedule.h"
 #include "gps.h"
 #include "voacap.h"
+#include "update.h"
 
 #ifndef PACKAGE_VERSION
 #define PACKAGE_VERSION "?"
 #endif
 #ifndef WEB_ROOT
 #define WEB_ROOT "/opt/Wefax/build"
+#endif
+#ifndef UPDATE_CONF
+#define UPDATE_CONF "/usr/local/share/wefax/actualizar.conf"
 #endif
 #define MAX_URL_LEN 400
 #define JSON "application/json"
@@ -383,6 +389,16 @@ static enum MHD_Result handler(void *cls, struct MHD_Connection *c, const char *
 
     if (strcmp(url, "/api/status") == 0) return send_json_free(c, store_status_json());
     if (strcmp(url, "/api/about") == 0) return send_text(c, MHD_HTTP_OK, "{\"version\":\"" PACKAGE_VERSION "\"}", JSON);
+    if (strcmp(url, "/api/update") == 0) return send_json_free(c, update_state_json(store_dir(), UPDATE_CONF));
+    if (strncmp(url, "/api/update/", 12) == 0) {
+        int r;
+        if (!post || !own) return send_text(c, MHD_HTTP_FORBIDDEN, ERR_403, JSON);
+        r = update_request(store_dir(), UPDATE_CONF, url + 12);
+        if (r == -2) return send_text(c, MHD_HTTP_NOT_FOUND, ERR_404, JSON);
+        if (r == -1) return send_text(c, MHD_HTTP_CONFLICT, "{\"error\":\"no update helper on this machine: run tools/instalar-servicios.sh\"}", JSON);
+        if (r != 0) return send_text(c, MHD_HTTP_INTERNAL_SERVER_ERROR, "{\"error\":\"the request could not be written\"}", JSON);
+        return send_text(c, MHD_HTTP_OK, "{}", JSON);
+    }
     if (strcmp(url, "/api/voacap") == 0) return send_json_free(c, circuit_json(c));
     if (strcmp(url, "/api/propagation/state") == 0) return send_json_free(c, prop_state_json());
     if (strcmp(url, "/api/propagation") == 0) {

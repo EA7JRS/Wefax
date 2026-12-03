@@ -13,7 +13,9 @@
 #   1. deja /opt/Wefax (cartas y base de datos) a nombre del usuario de servicio;
 #   2. crea /etc/default/wefax (puerto de la interfaz web) si no existe;
 #   3. instala y arranca la interfaz web y el receptor, sin root. El receptor
-#      no toca ningún equipo hasta que se enciende en la web, pestaña Receptor.
+#      no toca ningún equipo hasta que se enciende en la web, pestaña Receptor;
+#   4. instala el ayudante de actualización: el botón «Actualizar» de la página
+#      (Acerca de) descarga, compila e instala la versión nueva desde esta carpeta.
 set -eu
 
 USUARIO="${SUDO_USER:-}"
@@ -22,7 +24,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --usuario) shift; USUARIO="${1:?falta el nombre del usuario}" ;;
     --quitar) QUITAR=1 ;;
-    -h|--help|--ayuda) sed -n '5,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help|--ayuda) sed -n '5,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $1 (pruebe --ayuda)" >&2; exit 2 ;;
   esac
   shift
@@ -34,7 +36,8 @@ UNIDADES=/etc/systemd/system
 paso() { printf '\n== %s\n' "$*"; }
 
 if [ "$QUITAR" = 1 ]; then
-  systemctl disable --now wefax-receiver.service wefax-web.service wefax-manchas.timer 2>/dev/null || true
+  systemctl disable --now wefax-receiver.service wefax-web.service wefax-manchas.timer wefax-update.path 2>/dev/null || true
+  rm -f "$UNIDADES/wefax-update.path" "$UNIDADES/wefax-update.service" /opt/Wefax/actualizar.pedido /opt/Wefax/actualizacion.json /opt/Wefax/actualizacion.log
   rm -f "$UNIDADES/wefax-receiver.service" "$UNIDADES/wefax-web.service" "$UNIDADES/wefax-manchas.service" "$UNIDADES/wefax-manchas.timer"
   rm -rf /usr/local/share/wefax
   systemctl daemon-reload
@@ -75,7 +78,25 @@ mkdir -p /usr/local/share/wefax
 install -m 644 "$DIR/tools/actualizar-manchas.sh" /usr/local/share/wefax/actualizar-manchas.sh
 sed "s/@USUARIO@/$USUARIO/" "$DIR/systemd/wefax-manchas.service" > "$UNIDADES/wefax-manchas.service"
 install -m 644 "$DIR/systemd/wefax-manchas.timer" "$UNIDADES/wefax-manchas.timer"
+# Actualizar desde la página: la interfaz deja una petición y systemd arranca el ayudante como root.
+# Aquí se anota de qué carpeta y de qué origen de git se actualiza; el ayudante no admite otros.
+install -m 644 "$DIR/tools/actualizar.sh" /usr/local/share/wefax/actualizar.sh
+install -m 644 "$DIR/systemd/wefax-update.path" "$UNIDADES/wefax-update.path"
+install -m 644 "$DIR/systemd/wefax-update.service" "$UNIDADES/wefax-update.service"
+ACTUALIZA=no
+if [ -d "$DIR/.git" ] && command -v git >/dev/null 2>&1; then
+  DUENO="$(stat -c %U "$DIR")"
+  ORIGEN="$(if [ "$DUENO" = root ]; then git -C "$DIR" remote get-url origin; else runuser -u "$DUENO" -- git -C "$DIR" remote get-url origin; fi 2>/dev/null || true)"
+  if [ -n "$ORIGEN" ]; then
+    printf 'REPO=%s\nUSUARIO=%s\nORIGEN=%s\n' "$DIR" "$USUARIO" "$ORIGEN" > /usr/local/share/wefax/actualizar.conf
+    chmod 644 /usr/local/share/wefax/actualizar.conf
+    (if [ "$DUENO" = root ]; then git -C "$DIR" rev-parse --short=7 HEAD; else runuser -u "$DUENO" -- git -C "$DIR" rev-parse --short=7 HEAD; fi) > /usr/local/share/wefax/instalado 2>/dev/null || rm -f /usr/local/share/wefax/instalado
+    ACTUALIZA=si
+  fi
+fi
+[ "$ACTUALIZA" = si ] || rm -f /usr/local/share/wefax/actualizar.conf
 systemctl daemon-reload
+if [ "$ACTUALIZA" = si ]; then systemctl enable --now wefax-update.path; else systemctl disable --now wefax-update.path 2>/dev/null || true; fi
 systemctl enable --now wefax-manchas.timer
 command -v curl >/dev/null 2>&1 || echo "Falta curl para leer el número de manchas solares: sudo apt install curl"
 # restart, y no solo arrancar: si ya estaba en marcha seguiría con el programa anterior
@@ -87,6 +108,12 @@ sleep 3
 PUERTO="$(sed -n 's/^WEB_PORT=\([0-9][0-9]*\).*/\1/p' /etc/default/wefax | head -1)"
 echo "wefax-web:       $(systemctl is-active wefax-web.service 2>/dev/null || true)  (http://<este equipo>:${PUERTO:-8081}/)"
 echo "wefax-receiver:  $(systemctl is-active wefax-receiver.service 2>/dev/null || true)"
+if [ "$ACTUALIZA" = si ]; then
+  echo "Actualización desde la página (Acerca de): sí, desde $DIR"
+  case "$DIR/" in /opt/Wefax/*) echo "  Aviso: el código está dentro de /opt/Wefax, la carpeta de datos: el botón no actualizará. Clónelo en otra carpeta (por ejemplo /opt/wefax-src) y ejecute esto desde ella." ;; esac
+else
+  echo "Actualización desde la página: no (esta carpeta no es un clon de git)"
+fi
 echo "El receptor espera a que elija estaciones y lo encienda en la web (pestañas Estaciones y Receptor)."
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
   if ! ufw status | grep -q "^${PUERTO:-8081}/tcp"; then

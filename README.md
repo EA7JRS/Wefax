@@ -8,9 +8,9 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 > **Aviso.** Este programa es una ayuda. No sustituye a los equipos ni a las publicaciones oficiales, y las cartas recibidas pueden llegar incompletas o deformadas.
 
-> **Estado: versión 0.5.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
+> **Estado: versión 0.6.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
 
-📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.5.0](docs/releases/v0.5.0.md)
+📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.6.0](docs/releases/v0.6.0.md)
 
 ## Vista previa
 
@@ -39,7 +39,7 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 | Sigue el horario | En modo servicio sintoniza cada emisión de las estaciones elegidas un minuto antes. También puede quedarse en una frecuencia fija |
 | Comparte el receptor con Navtex | Puede usar un equipo propio o turnarse con [Navtex](https://github.com/EA7JRS/Navtex): le pide que suelte el receptor antes de cada emisión y se lo devuelve al acabar |
 | Guarda las cartas | Imágenes PNG con su fecha, estación, frecuencia y título; lista en una base de datos SQLite |
-| Interfaz web | Con la cabecera de la WebUI de APRS LoRa+ (logotipo, versión bajo el nombre y raya de color). Cartas recibidas con visor, carta en curso, horario de las próximas 24 horas con casilla por emisión, estaciones y ajustes del receptor. Claro, oscuro y noche; español e inglés. Sin contraseña: solo en una red de confianza |
+| Interfaz web | Con la cabecera de la WebUI de APRS LoRa+ (logotipo, versión bajo el nombre y raya de color), botón de pantalla completa y [actualización desde la propia página](#actualizar-desde-la-página). Cartas recibidas con visor, carta en curso, horario de las próximas 24 horas con casilla por emisión, estaciones y ajustes del receptor. Claro, oscuro y noche; español e inglés. Sin contraseña: solo en una red de confianza |
 | Solo onda corta | No recibe imágenes de satélite: el WEFAX de los geoestacionarios ya no se emite y lo que hay hoy (LRPT, HRIT) es digital, otro sistema |
 | Posición propia | La del GPS (gpsd, como Navtex) o la que se escriba. Con ella las estaciones salen por distancia, con su rumbo, y la frecuencia «automática» se elige según sea de día o de noche en el camino |
 | Ayuda para leer la carta | Isobaras, viento, frentes, tipos de carta y escala Beaufort, en la pestaña Cartas |
@@ -48,7 +48,7 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 ## Estado
 
-Hecho y comprobado en el PC (`make check`, 191 comprobaciones):
+Hecho y comprobado en el PC (`make check`, 209 comprobaciones):
 
 - el descodificador, con señales generadas por las propias pruebas: las cuatro velocidades, los dos índices, ruido, error de reloj de ±60 ppm, receptor 700 Hz fuera de frecuencia, tono de inicio corto, señal que se pierde;
 - la cadena entera, de las muestras del receptor a la imagen PNG;
@@ -163,7 +163,7 @@ Las cartas y los ajustes se conservan; `sudo make install` solo sustituye los pr
 
 La versión instalada se lee bajo el nombre, en la cabecera, y con `curl -s http://127.0.0.1:8081/api/about`. Si sigue saliendo la anterior, no se compiló o no se reiniciaron los servicios: `make clean && make`, `sudo make install` y reinicie los dos.
 
-**Si el código está en la propia `/opt/Wefax`** (también funciona), `git status` enseña como archivos sin seguir `Wefax.db`, `build/`, `charts/`, `itshfbc/` y `propagacion.json`: son sus datos, la interfaz instalada y VOACAP. No los borre ni use `git clean`.
+**Si el código está en la propia `/opt/Wefax`** (a mano funciona, pero el botón de actualizar de la página no: véase [Actualizar desde la página](#actualizar-desde-la-página)), `git status` enseña como archivos sin seguir `Wefax.db`, `build/`, `charts/`, `itshfbc/` y `propagacion.json`: son sus datos, la interfaz instalada y VOACAP. No los borre ni use `git clean`.
 
 ### Desinstalar
 
@@ -174,15 +174,29 @@ sudo make uninstall                              # quita los programas de /usr/l
 
 `/opt/Wefax` (cartas y ajustes) y `/etc/default/wefax` no se borran: quítelos a mano si ya no los quiere.
 
+## Actualizar desde la página
+
+En **Acerca de** hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
+
+- **Cómo funciona.** La interfaz web no tiene privilegios y no actualiza nada: solo deja una petición en `/opt/Wefax/actualizar.pedido`. systemd (`wefax-update.path`) la ve y arranca como root el ayudante `/usr/local/share/wefax/actualizar.sh`, que hace el trabajo y lo va contando en `/opt/Wefax/actualizacion.json`; el detalle de la compilación queda en `/opt/Wefax/actualizacion.log`. El código se descarga y se compila con el dueño de la carpeta del código; solo la instalación va como root.
+- **Qué hace falta.** Que el código sea un clon de git y haber ejecutado desde su carpeta `sudo sh tools/instalar-servicios.sh` con esta versión o una posterior (la primera vez, a mano: es lo que monta el ayudante). Internet.
+- **De dónde actualiza.** Solo de la carpeta y del origen de git que había al montar los servicios, y de la rama en la que esté. Si en la carpeta hay cambios propios, no los pisa: lo dice y no actualiza.
+- **El código, fuera de la carpeta de datos.** Si el código está dentro de `/opt/Wefax`, el botón se niega: la interfaz web puede escribir ahí, y un código que ella pudiera tocar no debe compilarse e instalarse como root. Clónelo en otra carpeta (por ejemplo `/opt/wefax-src`) y ejecute desde ella `tools/instalar-servicios.sh`.
+- **Sin contraseña.** Como el resto de la página: cualquiera de la red puede pulsar el botón. Lo único que consigue es instalar la última versión publicada y reiniciar los servicios (lo que se esté recibiendo en ese momento se pierde).
+- **Si falla** (sin red, no compila), sigue en marcha la versión anterior y la tarjeta dice por qué.
+
+**Probado** con repositorios de pega (al día, versión nueva, cambios propios, origen cambiado, código dentro de la carpeta de datos, y una actualización entera desde el navegador, sin instalar). **Sin probar en un equipo con systemd**: las unidades `wefax-update.path` y `wefax-update.service` no se han ejecutado todavía.
+
 ## Servicios
 
 | Servicio | Qué hace |
 | :--- | :--- |
 | `wefax-web` | La interfaz web y la API, en el puerto 8081 |
 | `wefax-receiver` | El receptor: siempre en marcha, pero no toca ningún equipo hasta que se enciende en la web |
+| `wefax-update.path`, `wefax-update.service` | La [actualización desde la página](#actualizar-desde-la-página): el segundo solo arranca cuando se pide, y es el único que va como `root` |
 | `wefax-manchas.timer` | Una vez al día lee de la NOAA el número de manchas solares para VOACAP (necesita Internet y `curl`) |
 
-Ninguno se ejecuta como `root`. El puerto, la dirección de escucha y el gpsd de la interfaz web están en `/etc/default/wefax`. Navtex usa el puerto 8080 y Wefax el 8081: pueden convivir en el mismo equipo.
+La interfaz web y el receptor no se ejecutan como `root`. El puerto, la dirección de escucha y el gpsd de la interfaz web están en `/etc/default/wefax`. Navtex usa el puerto 8080 y Wefax el 8081: pueden convivir en el mismo equipo. Si cambia los puertos (`WEB_PORT` en cada `/etc/default`), dígale a Navtex dónde está Wefax (`NAVTEX_WEFAX_PORT` en `/etc/default/navtex`) y ponga el puerto nuevo de Navtex en *Receptor > Compartir el equipo con Navtex*.
 
 **Receptor compartido.** Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «Sin equipo», lo tiene otro programa (Navtex, SDRconnect, SDR++) o está desconectado; lo reintenta cada 15 segundos. Con [Navtex](https://github.com/EA7JRS/Navtex) puede turnarse solo: pestaña Receptor, «Compartir el equipo con Navtex».
 
@@ -258,7 +272,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/wefax` (`
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `wefaxreceiver` y `wefaxwebserver` |
-| `make check` | Pasa las pruebas (191 comprobaciones) |
+| `make check` | Pasa las pruebas (209 comprobaciones) |
 | `sudo make install` | Instala los programas, la interfaz y la lista de estaciones; conserva cartas y ajustes |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -285,6 +299,8 @@ ss -tulpn | grep -E "8081|wefax"                          # ¿está escuchando?
 | `/opt/Wefax/build/` | La interfaz web y `estaciones.json` |
 | `/opt/Wefax/itshfbc/`, `/opt/Wefax/propagacion.json` | Datos de VOACAP y su tabla (solo si se instala) |
 | `/etc/default/wefax` | Puerto, dirección de escucha y gpsd de la interfaz web |
+| `/usr/local/share/wefax/` | El lector de manchas solares, el ayudante de actualización y de qué carpeta actualiza |
+| `/opt/Wefax/actualizacion.json`, `actualizacion.log` | Cómo fue la última actualización desde la página |
 | `/etc/systemd/system/wefax-web.service`, `wefax-receiver.service` | Los servicios |
 
 ### KiwiSDR
@@ -337,6 +353,8 @@ Sin contraseña. Los cambios piden `POST` y la cabecera `X-Wefax` (así una pág
 | Ruta | Qué da |
 | :--- | :--- |
 | `GET /api/about` | La versión |
+| `GET /api/update` | Si hay una versión nueva y cómo va una actualización |
+| `POST /api/update/check` o `/install` | Pide al ayudante que mire si hay versión nueva, o que la instale |
 | `GET /api/status` | Qué hace el receptor: estado, frecuencia, descodificador, próxima emisión |
 | `GET /api/next` | La emisión en curso o la siguiente de las estaciones seguidas, con la frecuencia elegida, por qué (`n` noche, `t` crepúsculo, `d` día, `m` la de en medio) y la distancia |
 | `GET /api/charts?since=<id>&limit=<n>` | Las cartas recibidas, la más nueva primero |

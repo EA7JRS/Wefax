@@ -2,6 +2,13 @@
 
 Las entradas dicen también qué se probó y qué no.
 
+## [0.6.0] - 2026-12-03
+
+- **Actualizar desde la página.** Tarjeta *Actualización* en Acerca de: busca una versión nueva en GitHub y la descarga, compila e instala, y reinicia los servicios. La interfaz web solo deja la petición; el trabajo lo hace un ayudante que systemd arranca como root (`wefax-update.path` / `.service`, `tools/actualizar.sh`), montado por `tools/instalar-servicios.sh`. Solo actualiza de la carpeta y del origen de git anotados al montar los servicios, no pisa cambios propios y se niega si el código está dentro de `/opt/Wefax`. `GET /api/update`, `POST /api/update/check` e `/install`.
+- **Botón de pantalla completa** en la cabecera (no sale en los navegadores que no la tienen).
+- «Acerca de» nombra también el HackRF One y el KiwiSDR.
+- **Probado:** `make check`, 209 comprobaciones; el ayudante con repositorios de pega y una actualización entera desde el navegador, sin instalar. **Sin probar en un equipo con systemd.**
+
 ## [0.5.0] - 2026-11-23
 
 - **HackRF One como receptor.** Cuarto tipo de equipo (Receptor > Equipo, o `-s hackrf` con `-L`, `-V`, `-A` y `-S`). Recibe desde 1 MHz: las cartas de onda corta sin conversor; las de onda larga no. Se le piden 2 016 000 muestras por segundo y un filtro (64 coeficientes, ventana de Kaiser) deja una de cada ocho; lo que caería sobre el canal queda a más de 80 dB. Ganancias de FI y de banda base a mano, amplificador de RF y alimentación de antena. Ajustes `rx.hackrf_lna`, `rx.hackrf_vga`, `rx.hackrf_amp`. Es opcional: sin `libhackrf-dev` el programa compila igual. Solo recibe.
