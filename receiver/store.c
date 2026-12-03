@@ -105,6 +105,8 @@ int store_setting_valid(const char *name, const char *value)
     if (strcmp(name, "rx.direct") == 0) return strlen(value) == 1 && strchr("a012", value[0]) != NULL;
     if (strcmp(name, "rx.upconv") == 0) return is_number(value, 0, 500000000.0) && strchr(value, '.') == NULL && value[0] != '-';
     if (strcmp(name, "rx.gain") == 0) return strcmp(value, "auto") == 0 || is_number(value, 0, 60);
+    if (strcmp(name, "rx.lna") == 0) return strcmp(value, "d") == 0 || (is_number(value, 0, 27) && strchr(value, '.') == NULL && value[0] != '-');
+    if (strcmp(name, "rx.ifgr") == 0) return strcmp(value, "agc") == 0 || (is_number(value, 20, 59) && strchr(value, '.') == NULL);
     if (strcmp(name, "rx.rtl_rate") == 0) return strcmp(value, "4") == 0 || strcmp(value, "1") == 0;
     if (strcmp(name, "rx.ppm") == 0) return is_number(value, -200, 200) && strchr(value, '.') == NULL;
     /* a fixed frequency instead of the schedule, in kHz; 0 = follow the schedule */

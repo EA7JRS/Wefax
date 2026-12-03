@@ -17,12 +17,14 @@
 #include <unistd.h>
 
 #include "iq_source.h"
+#include "sdr_inuse.h"
 
 #ifdef HAVE_LIBSDRPLAY_API
 #include "sdrplay_api.h"
 
 #define DECIMATION 8
 #define DEVICE_RATE ((double) IQ_SAMPLE_RATE * DECIMATION)
+#define DEFAULT_LNA_STATE 2
 
 static sdrplay_api_DeviceT *chosen = NULL;
 
@@ -41,6 +43,10 @@ static void on_event(sdrplay_api_EventT id, sdrplay_api_TunerSelectT tuner, sdrp
 {
     (void) ctx;
     switch (id) {
+    case sdrplay_api_GainChange:
+        /* what the receiver is really doing: reduction in the RF stage (LNA) and in the IF */
+        snprintf(iq_gain_info, sizeof(iq_gain_info), "LNA %u dB, IF %u dB", (unsigned) params->gainParams.lnaGRdB, (unsigned) params->gainParams.gRdB);
+        break;
     case sdrplay_api_PowerOverloadChange:
         printf("sdrplay: overload %s\n", params->powerOverloadParams.powerOverloadChangeType == sdrplay_api_Overload_Detected ? "detected" : "corrected");
         /* the API wants the overload message acknowledged */
@@ -137,23 +143,36 @@ int sdrplay_source_run(void)
     ch->tunerParams.rfFreq.rfHz = (double) iq_tuned_hz;
     ch->tunerParams.bwType = sdrplay_api_BW_0_200;
     ch->tunerParams.ifType = sdrplay_api_IF_Zero;
-    ch->tunerParams.gain.gRdB = 40;
-    ch->tunerParams.gain.LNAstate = 2;                    /* HF with a wire antenna: some reduction; the AGC does the rest */
+    ch->tunerParams.gain.gRdB = iq_opt.sdrplay_if_gr >= 20 && iq_opt.sdrplay_if_gr <= 59 ? iq_opt.sdrplay_if_gr : 40;
+    /* Default: HF with a wire antenna, some reduction; the AGC does the rest */
+    ch->tunerParams.gain.LNAstate = (unsigned char) (iq_opt.sdrplay_lna >= 0 ? iq_opt.sdrplay_lna : DEFAULT_LNA_STATE);
     ch->ctrlParams.decimation.enable = 1;
     ch->ctrlParams.decimation.decimationFactor = DECIMATION;
-    ch->ctrlParams.agc.enable = sdrplay_api_AGC_5HZ;
+    ch->ctrlParams.agc.enable = iq_opt.sdrplay_if_gr >= 20 && iq_opt.sdrplay_if_gr <= 59 ? sdrplay_api_AGC_DISABLE : sdrplay_api_AGC_5HZ;
+    iq_gain_info[0] = '\0';
+    iq_notice[0] = '\0';
 
     cb.StreamACbFn = stream_a;
     cb.StreamBCbFn = stream_b;
     cb.EventCbFn = on_event;
 
     if (iq_ring_init() != 0) { printf("out of memory\n"); goto release; }
-    if ((err = sdrplay_api_Init(chosen->dev, &cb, NULL)) != sdrplay_api_Success) {
+    err = sdrplay_api_Init(chosen->dev, &cb, NULL);
+    if (err != sdrplay_api_Success && iq_opt.sdrplay_lna >= 0 && iq_opt.sdrplay_lna != DEFAULT_LNA_STATE) {
+        /* how many RF steps there are depends on the model and the band: one it does not have is not a reason to stay deaf */
+        printf("sdrplay: cannot start with RF step %d (%s): trying the default, %d\n", iq_opt.sdrplay_lna, sdrplay_api_GetErrorString(err), DEFAULT_LNA_STATE);
+        snprintf(iq_notice, sizeof(iq_notice), "rf step %d refused", iq_opt.sdrplay_lna);
+        ch->tunerParams.gain.LNAstate = DEFAULT_LNA_STATE;
+        err = sdrplay_api_Init(chosen->dev, &cb, NULL);
+    }
+    if (err != sdrplay_api_Success) {
         printf("sdrplay: cannot start the receiver (%s)\n", sdrplay_api_GetErrorString(err));
         iq_ring_free();
         goto release;
     }
-    printf("sdrplay: serial %s tuned to %ld Hz, %d S/s, antenna %c\n", chosen->SerNo, iq_tuned_hz, IQ_SAMPLE_RATE, iq_opt.antenna_port);
+    sdr_inuse_mark("Wefax", "sdrplay", chosen->SerNo);
+    printf("sdrplay: serial %s tuned to %ld Hz, %d S/s, antenna %c, RF step %d, IF %s\n", chosen->SerNo, iq_tuned_hz, IQ_SAMPLE_RATE, iq_opt.antenna_port,
+           (int) ch->tunerParams.gain.LNAstate, ch->ctrlParams.agc.enable == sdrplay_api_AGC_DISABLE ? "fixed" : "automatic");
 
     consume_loop();
     failed = device_lost ? 1 : 0;
@@ -161,6 +180,7 @@ int sdrplay_source_run(void)
     if (!device_lost) sdrplay_api_Uninit(chosen->dev);
     iq_ring_free();
 release:
+    sdr_inuse_clear();
     sdrplay_api_ReleaseDevice(chosen);
     chosen = NULL;
 close_api:

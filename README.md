@@ -8,9 +8,9 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 > **Aviso.** Este programa es una ayuda. No sustituye a los equipos ni a las publicaciones oficiales, y las cartas recibidas pueden llegar incompletas o deformadas.
 
-> **Estado: versión 0.7.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
+> **Estado: versión 0.8.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
 
-📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.7.0](docs/releases/v0.7.0.md)
+📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.8.0](docs/releases/v0.8.0.md)
 
 ## Vista previa
 
@@ -48,7 +48,7 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 ## Estado
 
-Hecho y comprobado en el PC (`make check`, 224 comprobaciones):
+Hecho y comprobado en el PC (`make check`, 237 comprobaciones):
 
 - el descodificador, con señales generadas por las propias pruebas: las cuatro velocidades, los dos índices, ruido, error de reloj de ±60 ppm, receptor 700 Hz fuera de frecuencia, tono de inicio corto, señal que se pierde;
 - la cadena entera, de las muestras del receptor a la imagen PNG;
@@ -198,7 +198,7 @@ En **Acerca de** hay una tarjeta **Actualización**: *Buscar actualización* mir
 
 La interfaz web y el receptor no se ejecutan como `root`. El puerto, la dirección de escucha y el gpsd de la interfaz web están en `/etc/default/wefax`. Navtex usa el puerto 8080 y Wefax el 8081: pueden convivir en el mismo equipo. Si cambia los puertos (`WEB_PORT` en cada `/etc/default`), dígale a Navtex dónde está Wefax (`NAVTEX_WEFAX_PORT` en `/etc/default/navtex`) y ponga el puerto nuevo de Navtex en *Receptor > Compartir el equipo con Navtex*.
 
-**Receptor compartido.** Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «Sin equipo», lo tiene otro programa (Navtex, SDRconnect, SDR++) o está desconectado; lo reintenta cada 15 segundos. Con [Navtex](https://github.com/EA7JRS/Navtex) puede turnarse solo: pestaña Receptor, «Compartir el equipo con Navtex».
+**Receptor compartido.** Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «Sin equipo», lo tiene otro programa (Navtex, SDRconnect, SDR++) o está desconectado; lo reintenta cada 15 segundos. Desde la 0.8.0 el estado nombra al que puede tenerlo («puede tenerlo SDRconnect»); es una pista sacada de los programas en marcha, no una certeza. Con [Navtex](https://github.com/EA7JRS/Navtex) puede turnarse solo: pestaña Receptor, «Compartir el equipo con Navtex».
 
 **SDRconnect y el CAT del rotor.** SDRconnect tiene dos programas sobre el mismo SDRplay: el modo servidor (`SDRconnect --server`, puerto 50000) y la API WebSocket (`SDRconnect_headless --websocket_port=5454`), que es la que usa el CAT de [APRS LoRa+ Rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor). Ninguno puede ir a la vez que un receptor de Wefax con ese SDRplay: si el rotor contesta `catset: rejected`, lo más probable es que Wefax tenga el receptor y SDRconnect esté parado. Para tenerlo todo a la vez, Wefax necesita otro receptor (RTL-SDR, HackRF o KiwiSDR). Detalle en [CAT.md del rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor/blob/main/docs/CAT.md#sdrconnect-en-linux-sin-pantalla-dos-programas-y-dos-puertos).
 
@@ -237,6 +237,7 @@ El servicio lo arranca con `-q -n`. A mano sirve para probar un equipo, escuchar
 | `-o <carpeta>` | Escribe las cartas ahí y no toca la base de datos |
 | `-b` | Alimenta la antena por el coaxial |
 | `-p A` \| `B` \| `C` | SDRplay: toma de antena |
+| `-G <paso>`, `-R <dB>` | SDRplay: paso de reducción de la ganancia de RF (0, toda; de serie 2) y reducción fija de la de FI, de 20 a 59 dB (de serie, automática) |
 | `-S <serie>` | Elige el equipo por su número de serie |
 | `-i`, `-D`, `-u`, `-g`, `-P` | RTL-SDR: número de equipo, muestreo directo, conversor externo, ganancia y corrección en ppm |
 | `-r 1` | RTL-SDR: pide al equipo 252000 muestras/s, como antes de la 0.7.0, en vez de 1008000 con filtro (de serie) |
@@ -275,7 +276,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/wefax` (`
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `wefaxreceiver` y `wefaxwebserver` |
-| `make check` | Pasa las pruebas (224 comprobaciones) |
+| `make check` | Pasa las pruebas (237 comprobaciones) |
 | `sudo make install` | Instala los programas, la interfaz y la lista de estaciones; conserva cartas y ajustes |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -319,6 +320,19 @@ Un [KiwiSDR](http://kiwisdr.com) es un receptor de onda corta (0 a 30 MHz) que s
 ![El KiwiSDR en la pestaña Receptor](docs/img/web_kiwi.png)
 
 El protocolo es el del cliente de referencia, [kiwiclient](https://github.com/jks-prv/kiwiclient), leído de su código; no se copia nada de él. **Sin probar con un KiwiSDR de verdad.**
+
+### SDRplay
+
+En el RSPdx y el RSPdx-R2 se elige la toma de antena (A, B o C); la alimentación por el coaxial solo existe en la toma B.
+
+**Ganancia** (desde la 0.8.0, pestaña Receptores). El SDRplay tiene dos etapas y las dos se pueden fijar:
+
+| Ajuste | Qué es | De serie |
+| :--- | :--- | :--- |
+| Ganancia de RF: paso de reducción | El atenuador de la entrada (LNA). El paso 0 es toda la ganancia y cada paso quita más. Cuántos pasos hay depende del modelo y de la banda | Paso 2 |
+| Ganancia de FI | Automática (el AGC del equipo) o una reducción fija de 20 a 59 dB | Automática |
+
+Suba el paso de RF si una emisora cercana o una antena activa saturan el receptor; bájelo con una antena corta. Mientras recibe, el estado enseña la reducción que el equipo dice estar aplicando en cada etapa, en dB. Si el equipo no admite el paso elegido, el receptor arranca con el de serie y lo dice. En la línea de órdenes, `-G <paso>` y `-R <dB>`. **Sin probar con un SDRplay**: en el PC solo se pudo comprobar que compila contra unas cabeceras de pega.
 
 ### RTL-SDR
 

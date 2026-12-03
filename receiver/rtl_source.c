@@ -28,6 +28,7 @@
 #include <pthread.h>
 #include "iq_source.h"
 #include "rtl_decim.h"
+#include "sdr_inuse.h"
 
 #define RTL_TUNER_IF_BANDWIDTH 350000U   /* Hz */
 
@@ -147,6 +148,8 @@ int rtlsdr_source_run(void)
         return 1;
     }
 
+    sdr_inuse_mark("Wefax", "rtlsdr", serial);
+
     direct = iq_opt.rtl_direct_sampling;
     if (direct < 0)
         direct = direct_sampling_for(manufact, product, &why);
@@ -244,6 +247,7 @@ int rtlsdr_source_run(void)
 #endif
 
 close_dev:
+    sdr_inuse_clear();
     rtlsdr_close(dev);
     dev = NULL;
     rtl_decim_free(decim);

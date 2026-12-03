@@ -245,7 +245,15 @@
     c.textContent = '';
     var texto = ESTADOS[s] ? tr(ESTADOS[s]) : (s || tr('Sin datos del receptor'));
     if (!ok && s && s !== 'off' && s !== 'stopped' && s !== 'no receiver' && !/Navtex|KiwiSDR|schedule|followed/.test(s)) texto = tr('El receptor no responde');
-    c.appendChild(dato(tr('Receptor'), texto, estado.state ? haceCuanto(estado.state.at * 1000) : '', ok ? 'ok' : (s === 'off' || !s ? '' : 'mal')));
+    var det = estado.state ? haceCuanto(estado.state.at * 1000) : '';
+    // quién puede tener el equipo, cuando no se pudo abrir
+    if (s === 'no receiver' && st('busy_by')) det = tr('puede tenerlo ') + st('busy_by') + (det ? ' · ' + det : '');
+    // lo que dice el SDRplay de su ganancia, y si no admitió el paso de RF pedido
+    var gan = /^LNA (\d+) dB, IF (\d+) dB$/.exec(st('rf_gain') || '');
+    if (ok && gan) det = tr('reducción de RF ') + gan[1] + ' dB, ' + tr('de FI ') + gan[2] + ' dB' + (det ? ' · ' + det : '');
+    var neg = /^rf step (\d+) refused$/.exec(st('notice') || '');
+    if (ok && neg) det = tr('el equipo no admite el paso de RF ') + neg[1] + tr(': usa el de serie') + (det ? ' · ' + det : '');
+    c.appendChild(dato(tr('Receptor'), texto, det, ok ? 'ok' : (s === 'off' || !s ? '' : 'mal')));
     var k = Number(st('tuned_khz'));
     c.appendChild(dato(tr('Frecuencia'), ok && k ? khz(k) : '—', ok && k ? tr('en banda lateral superior: ') + khz(k - 1.9) : ''));
     var dec = st('decoder');
@@ -465,7 +473,15 @@
       r.appendChild(campo(tr('Contraseña (si la pide)'), clave));
     } else r.appendChild(campo(tr('Número de serie (si hay varios)'), texto('rx.serial', '', tr('cualquiera'))));
     if (fuente === 'kiwi') { /* nada más que elegir: la antena y la ganancia son cosa del KiwiSDR */ }
-    else if (fuente === 'sdrplay') r.appendChild(campo(tr('Toma de antena (RSPdx)'), selector('rx.port', 'A', [['A', 'A'], ['B', 'B'], ['C', 'C']])));
+    else if (fuente === 'sdrplay') {
+      r.appendChild(campo(tr('Toma de antena (RSPdx)'), selector('rx.port', 'A', [['A', 'A'], ['B', 'B'], ['C', 'C']])));
+      var pasos = [['d', tr('De serie (paso 2)')]];
+      for (var pl = 0; pl <= 27; pl++) pasos.push([String(pl), pl === 0 ? tr('0: toda la ganancia') : String(pl)]);
+      r.appendChild(campo(tr('Ganancia de RF: paso de reducción'), selector('rx.lna', 'd', pasos)));
+      var fi = [['agc', tr('Automática')]];
+      for (var gf = 20; gf <= 59; gf += 3) fi.push([String(gf), tr('Fija: −') + gf + ' dB']);
+      r.appendChild(campo(tr('Ganancia de FI'), selector('rx.ifgr', 'agc', fi)));
+    }
     else if (fuente === 'hackrf') {
       r.appendChild(campo(tr('Ganancia de FI (dB)'), selector('rx.hackrf_lna', '16', [['0', '0'], ['8', '8'], ['16', '16'], ['24', '24'], ['32', '32'], ['40', '40']])));
       r.appendChild(campo(tr('Ganancia de banda base (dB, de 0 a 62)'), texto('rx.hackrf_vga', '20')));

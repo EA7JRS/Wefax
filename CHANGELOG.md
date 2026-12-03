@@ -2,6 +2,12 @@
 
 Las entradas dicen también qué se probó y qué no.
 
+## [0.8.0] - 2026-12-04
+
+- **Ganancia del SDRplay en la página** (Receptor): paso de reducción de la ganancia de RF (antes fijo en 2) y ganancia de FI automática o fija (`rx.lna`, `rx.ifgr`, `-G`, `-R`). El estado enseña la reducción que el equipo dice aplicar. Si no admite el paso elegido, arranca con el de serie y lo dice. La toma de antena A / B / C del RSPdx y el RSPdx-R2 y el bias T ya estaban.
+- **Quién tiene el equipo**: cuando un SDRplay o un RTL-SDR no se puede abrir, el estado nombra el programa que puede tenerlo (Navtex, SDRconnect, SDR++, gqrx, rtl_tcp...). Wefax deja una nota en `/tmp/aprs-lora-plus-sdr` mientras tiene un receptor; Navtex 1.11.0 y el rotor la leen. Es un aviso, no un bloqueo.
+- **Probado:** `make check`, 237 comprobaciones (13 nuevas del aviso). **Sin probar con un SDRplay**: su parte solo se compiló contra cabeceras de pega.
+
 ## [0.7.0] - 2026-12-04
 
 - **RTL-SDR: muestreo a 1 008 000 muestras/s con filtro.** El programa filtra y decima por 4 (`receiver/rtl_decim.c`, el mismo de Navtex 1.10.0) en vez de pedir al equipo 252 000 muestras/s. Es una mejora de bartelvdh en su receptor de NAVTEX («rtl-sdr gives bad results with 252k sample rate»), escrita de nuevo. Vale también en muestreo directo.

@@ -20,6 +20,7 @@
 
 #include "channel.h"
 #include "iq_source.h"
+#include "sdr_inuse.h"
 #include "navtex_share.h"
 #include "png_out.h"
 #include "schedule.h"
@@ -173,6 +174,9 @@ void iq_samples(const short *iq, unsigned int pairs)
                 store_status_num("kiwi_rssi", kiwi_rssi_dbm);
                 if (kiwi_has_position) { char p[48]; snprintf(p, sizeof(p), "%.3f,%.3f", kiwi_lat, kiwi_lon); store_status("kiwi_position", p); }
             }
+            store_status("rf_gain", iq_gain_info);
+            store_status("notice", iq_notice);
+            store_status("busy_by", "");
             store_status_num("alive", (double) last);
             store_status("decoder", wefax_state(dec) == WEFAX_IMAGE ? "chart" : wefax_state(dec) == WEFAX_PHASING ? "phasing" :
                                     wefax_state(dec) == WEFAX_START ? "start tone" : "waiting for a start tone");
@@ -220,6 +224,15 @@ static int run_on(double khz, int lpm, int deviation)
     else if (strcmp(src, "rtlsdr") == 0) r = rtlsdr_source_run();
     else r = sdrplay_source_run();
     wefax_flush(dec);                  /* a chart half received is kept as far as it got */
+    if (service_mode) {
+        /* no receiver: say which program may be holding it */
+        char who[80] = "";
+        if (r != 0 && !stop_requested && (strcmp(src, "sdrplay") == 0 || strcmp(src, "rtlsdr") == 0)) {
+            if (sdr_inuse_who(src, who, sizeof(who)) > 0) printf("%s: it may be held by %s\n", src, who);
+        }
+        store_status("busy_by", who);
+        if (r != 0) store_status("rf_gain", "");
+    }
     return r;
 }
 
@@ -247,6 +260,8 @@ static int read_settings(void)
     iq_opt.rtl_serial = v[0] != '\0' ? rtl_serial_buf : NULL;
     iq_opt.sdrplay_serial = v[0] != '\0' ? sdr_serial_buf : NULL;
     iq_opt.hackrf_serial = v[0] != '\0' ? sdr_serial_buf : NULL;
+    store_get("rx.lna", v, sizeof(v), "d"); iq_opt.sdrplay_lna = v[0] >= '0' && v[0] <= '9' ? atoi(v) : -1;
+    store_get("rx.ifgr", v, sizeof(v), "agc"); iq_opt.sdrplay_if_gr = v[0] >= '0' && v[0] <= '9' ? atoi(v) : 0;
     store_get("rx.hackrf_lna", v, sizeof(v), "16"); iq_opt.hackrf_lna_db = atoi(v);
     store_get("rx.hackrf_vga", v, sizeof(v), "20"); iq_opt.hackrf_vga_db = atoi(v);
     store_get("rx.hackrf_amp", v, sizeof(v), "0"); iq_opt.hackrf_amp = v[0] == '1';
@@ -388,6 +403,9 @@ static void usage(const char *prog)
 "  -q          only say what matters\n"
 "SDRplay:\n"
 "  -p port     antenna port A, B or C (RSPdx, RSPdx-R2)\n"
+"  -G step     SDRplay: RF gain reduction step, 0 = full gain (default 2); how many there\n"
+"              are depends on the model and the band\n"
+"  -R dB       SDRplay: fixed IF gain reduction, 20 to 59 dB (default: automatic)\n"
 "  -S serial   pick the receiver by its serial number\n"
 "RTL-SDR:\n"
 "  -i index    device index (default 0)\n"
@@ -420,7 +438,7 @@ int main(int argc, char **argv)
 
     setvbuf(stdout, NULL, _IOLBF, 0);
     opterr = 0;
-    while ((c = getopt(argc, argv, "nk:s:l:mI:o:bqp:S:i:D:u:g:P:r:f:O:tK:W:L:V:Ah")) != -1) {
+    while ((c = getopt(argc, argv, "nk:s:l:mI:o:bqp:S:i:D:u:g:P:r:G:R:f:O:tK:W:L:V:Ah")) != -1) {
         switch (c) {
         case 'n': service_mode = 1; break;
         case 'k': fixed_khz = atof(optarg); break;
@@ -440,6 +458,8 @@ int main(int argc, char **argv)
             iq_opt.kiwi_host = kiwi_host_buf; source_name = "kiwi"; break; }
         case 'W': iq_opt.kiwi_password = optarg; break;
         case 'L': iq_opt.hackrf_lna_db = atoi(optarg); break;
+        case 'G': iq_opt.sdrplay_lna = atoi(optarg); break;
+        case 'R': iq_opt.sdrplay_if_gr = atoi(optarg); break;
         case 'V': iq_opt.hackrf_vga_db = atoi(optarg); break;
         case 'A': iq_opt.hackrf_amp = 1; break;
         case 'i': iq_opt.rtl_index = atoi(optarg); break;
