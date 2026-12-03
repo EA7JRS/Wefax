@@ -227,7 +227,7 @@ static int run_on(double khz, int lpm, int deviation)
     if (service_mode) {
         /* no receiver: say which program may be holding it */
         char who[80] = "";
-        if (r != 0 && !stop_requested && (strcmp(src, "sdrplay") == 0 || strcmp(src, "rtlsdr") == 0)) {
+        if (r != 0 && !stop_requested && (strcmp(src, "sdrplay") == 0 || strcmp(src, "rtlsdr") == 0 || strcmp(src, "hackrf") == 0)) {
             if (sdr_inuse_who(src, who, sizeof(who)) > 0) printf("%s: it may be held by %s\n", src, who);
         }
         store_status("busy_by", who);

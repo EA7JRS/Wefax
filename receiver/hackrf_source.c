@@ -17,6 +17,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "iq_source.h"
+#include "sdr_inuse.h"
 
 #ifdef HAVE_LIBHACKRF
 #include <libhackrf/hackrf.h>
@@ -64,6 +65,7 @@ int hackrf_source_run(void)
         hackrf_exit();
         return 1;
     }
+    sdr_inuse_mark("Wefax", "hackrf", iq_opt.hackrf_serial);
     if ((r = hackrf_set_sample_rate(dev, (double) DECIM_IN_RATE)) != HACKRF_SUCCESS) { printf("hackrf: cannot set the sample rate: %s\n", hackrf_error_name(r)); goto close_dev; }
     /* the narrowest filter of the chip (1.75 MHz) is just under the sample rate */
     if ((r = hackrf_set_baseband_filter_bandwidth(dev, hackrf_compute_baseband_filter_bw_round_down_lt(DECIM_IN_RATE))) != HACKRF_SUCCESS) { printf("hackrf: cannot set the baseband filter: %s\n", hackrf_error_name(r)); goto close_dev; }
@@ -90,6 +92,7 @@ int hackrf_source_run(void)
     if (iq_opt.bias_t) hackrf_set_antenna_enable(dev, 0);
 
 close_dev:
+    sdr_inuse_clear();
     hackrf_close(dev);
     hackrf_exit();
     return failed;
