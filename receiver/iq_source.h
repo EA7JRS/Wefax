@@ -44,6 +44,7 @@ struct iq_options {
     int hackrf_lna_db;        /* -L  HackRF IF gain, 0 to 40 dB in steps of 8 */
     int hackrf_vga_db;        /* -V  HackRF baseband gain, 0 to 62 dB in steps of 2 */
     int hackrf_amp;           /* -A  HackRF RF amplifier on */
+    int rtl_rate_x1;          /* -r 1  ask the RTL-SDR for 252 kS/s, as before 0.7.0, instead of 4x and a filter */
 };
 extern struct iq_options iq_opt;
 

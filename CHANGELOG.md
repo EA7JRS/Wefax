@@ -2,6 +2,14 @@
 
 Las entradas dicen también qué se probó y qué no.
 
+## [0.7.0] - 2026-12-04
+
+- **RTL-SDR: muestreo a 1 008 000 muestras/s con filtro.** El programa filtra y decima por 4 (`receiver/rtl_decim.c`, el mismo de Navtex 1.10.0) en vez de pedir al equipo 252 000 muestras/s. Es una mejora de bartelvdh en su receptor de NAVTEX («rtl-sdr gives bad results with 252k sample rate»), escrita de nuevo. Vale también en muestreo directo.
+- **RTL-SDR: filtro de FI del sintonizador a 350 kHz** (también de bartelvdh), solo con el sintonizador en el camino: RTL-SDR Blog V4 y conversor externo.
+- **No se trae** su ganancia fija de 10 dB: la ajustó para antenas de NAVTEX en onda media. Aquí la ganancia sigue automática de serie.
+- Ajuste nuevo **Receptor > Muestreo** (`rx.rtl_rate`, `-r 1`): vuelve a las 252 000 muestras/s de antes.
+- **Probado:** `make check`, 224 comprobaciones (15 nuevas del decimador: el canal de +20 kHz pasa plano y en su frecuencia, lo que se plegaría sobre él queda más de 50 dB abajo, el estado se conserva entre trozos). **Sin probar con un RTL-SDR ni con señal del aire.**
+
 ## [0.6.0] - 2026-12-03
 
 - **Actualizar desde la página.** Tarjeta *Actualización* en Acerca de: busca una versión nueva en GitHub y la descarga, compila e instala, y reinicia los servicios. La interfaz web solo deja la petición; el trabajo lo hace un ayudante que systemd arranca como root (`wefax-update.path` / `.service`, `tools/actualizar.sh`), montado por `tools/instalar-servicios.sh`. Solo actualiza de la carpeta y del origen de git anotados al montar los servicios, no pisa cambios propios y se niega si el código está dentro de `/opt/Wefax`. `GET /api/update`, `POST /api/update/check` e `/install`.

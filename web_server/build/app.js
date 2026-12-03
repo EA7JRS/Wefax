@@ -475,6 +475,7 @@
       r.appendChild(campo(tr('Conversor externo (Hz; 0 = ninguno)'), texto('rx.upconv', '0')));
       r.appendChild(campo(tr('Ganancia (dB, o auto)'), texto('rx.gain', 'auto')));
       r.appendChild(campo(tr('Corrección (ppm)'), texto('rx.ppm', '0')));
+      r.appendChild(campo(tr('Muestreo'), selector('rx.rtl_rate', '4', [['4', tr('1 008 000 muestras/s y filtro (recomendado)')], ['1', tr('252 000 muestras/s (como antes de la 0.7.0)')]])));
     }
     t.appendChild(r);
     if (fuente === 'kiwi') {

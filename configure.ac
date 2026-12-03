@@ -1,4 +1,4 @@
-AC_INIT([wefax], [0.6.0])
+AC_INIT([wefax], [0.7.0])
 AM_INIT_AUTOMAKE([foreign subdir-objects])
 AC_PROG_CC
 AC_CHECK_LIB(m,atan2,,[AC_MSG_ERROR([the maths library is missing])])
@@ -21,6 +21,7 @@ if test "$have_rtlsdr" = yes; then
   AC_DEFINE([HAVE_LIBRTLSDR],[1],[RTL-SDR receivers])
   RECEIVER_LIBS="$RECEIVER_LIBS -lrtlsdr"
   AC_CHECK_LIB(rtlsdr,rtlsdr_set_bias_tee,[AC_DEFINE([HAVE_RTLSDR_BIAS_TEE],[1],[bias T control])])
+  AC_CHECK_LIB(rtlsdr,rtlsdr_set_tuner_bandwidth,[AC_DEFINE([HAVE_RTLSDR_TUNER_BANDWIDTH],[1],[IF filter of the tuner])])
 fi
 if test "$have_hackrf" = yes; then
   AC_DEFINE([HAVE_LIBHACKRF],[1],[HackRF One receivers])

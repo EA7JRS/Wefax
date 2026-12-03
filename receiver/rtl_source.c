@@ -8,7 +8,15 @@
  *   - a dongle with a built-in upconverter (RTL-SDR Blog V4): -D 0, the driver switches it in
  *     for frequencies below 28.8 MHz;
  *   - an external upconverter: -u <its local oscillator in Hz>.
- * The dongle is asked for 252 kS/s, 20 kHz below the facsimile channel.
+ * The dongle is asked for 1 008 000 S/s, 20 kHz below the facsimile channel, and the samples are
+ * filtered and decimated by 4 here (rtl_decim.c) down to the 252 kS/s the rest works with.
+ *
+ * Two settings of the reception come from the NAVTEX receiver of bartelvdh, who tested them with
+ * an RTL-SDR Blog V4 (bartelvdh/Navtex, MIT): sampling at 4x and decimating in the program
+ * (commit 5957657: "rtl-sdr gives bad results with 252k sample rate") and the IF filter of the
+ * tuner at 350 kHz (442b212; only with the tuner in the path, not in direct sampling). His third
+ * one, a fixed tuner gain of 10 dB, was meant for NAVTEX antennas on medium wave and is not
+ * taken: on short wave the level changes too much with the band and the hour.
  * From the Navtex receiver (EA7JRS/Navtex), with the frequency given by the program.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -19,17 +27,35 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include "iq_source.h"
+#include "rtl_decim.h"
+
+#define RTL_TUNER_IF_BANDWIDTH 350000U   /* Hz */
 
 #ifdef HAVE_LIBRTLSDR
 #include <rtl-sdr.h>
 
 static rtlsdr_dev_t *dev = NULL;
+static struct rtl_decim *decim = NULL;   /* NULL: the dongle already gives 252 kS/s */
 
 static void rtl_callback(unsigned char *buf, uint32_t len, void *ctx)
 {
+    static short xi[4096 / RTL_DECIM_FACTOR + 1], xq[4096 / RTL_DECIM_FACTOR + 1];   /* only this thread */
+    uint32_t pairs = len / 2, done = 0;
+
     (void) ctx;
-    if (!stop_requested)
+    if (stop_requested) return;
+    if (decim == NULL)
+    {
         iq_push_u8(buf, len);
+        return;
+    }
+    while (done < pairs)
+    {
+        uint32_t n = pairs - done > 4096 ? 4096 : pairs - done;
+        size_t made = rtl_decim_feed(decim, buf + 2 * done, n, xi, xq);
+        if (made > 0) iq_push_short(xi, xq, (unsigned int) made);
+        done += n;
+    }
 }
 
 static void *rtl_reader(void *arg)
@@ -90,6 +116,7 @@ int rtlsdr_source_run(void)
     uint32_t freq = (uint32_t) (iq_tuned_hz + iq_opt.rtl_upconverter_hz);
     int failed = 1;
     int r;
+    uint32_t rate = iq_opt.rtl_rate_x1 ? IQ_SAMPLE_RATE : RTL_DECIM_IN_RATE;
 
     if (count == 0)
     {
@@ -130,10 +157,21 @@ int rtlsdr_source_run(void)
     }
     printf("rtlsdr: direct sampling %s (%s)\n", direct == 0 ? "off" : direct == 1 ? "on, I branch" : "on, Q branch", why);
 
-    if (rtlsdr_set_sample_rate(dev, IQ_SAMPLE_RATE) != 0)
+    if (rtlsdr_set_sample_rate(dev, rate) != 0)
     {
-        printf("rtlsdr: cannot set the sample rate to %d S/s\n", IQ_SAMPLE_RATE);
+        printf("rtlsdr: cannot set the sample rate to %u S/s\n", rate);
         goto close_dev;
+    }
+    if (direct == 0)
+    {
+#ifdef HAVE_RTLSDR_TUNER_BANDWIDTH
+        if (rtlsdr_set_tuner_bandwidth(dev, RTL_TUNER_IF_BANDWIDTH) != 0)
+            printf("rtlsdr: cannot set the IF filter of the tuner to %u Hz (continuing)\n", RTL_TUNER_IF_BANDWIDTH);
+        else
+            printf("rtlsdr: IF filter of the tuner %u Hz\n", RTL_TUNER_IF_BANDWIDTH);
+#else
+        printf("rtlsdr: this librtlsdr cannot set the IF filter of the tuner (continuing)\n");
+#endif
     }
     if (iq_opt.rtl_ppm != 0 && rtlsdr_set_freq_correction(dev, iq_opt.rtl_ppm) < 0)
         printf("rtlsdr: cannot set the frequency correction (continuing)\n");
@@ -142,7 +180,11 @@ int rtlsdr_source_run(void)
         printf("rtlsdr: cannot tune to %u Hz. Below the tuner range a dongle needs direct sampling (-D 1 or -D 2) or an upconverter (-u)\n", freq);
         goto close_dev;
     }
-    printf("rtlsdr: tuned to %u Hz, %d S/s\n", rtlsdr_get_center_freq(dev), (int) rtlsdr_get_sample_rate(dev));
+    if (iq_opt.rtl_rate_x1)
+        printf("rtlsdr: tuned to %u Hz, %d S/s\n", rtlsdr_get_center_freq(dev), (int) rtlsdr_get_sample_rate(dev));
+    else
+        printf("rtlsdr: tuned to %u Hz, %d S/s, decimated by %d to %d S/s\n", rtlsdr_get_center_freq(dev),
+               (int) rtlsdr_get_sample_rate(dev), RTL_DECIM_FACTOR, IQ_SAMPLE_RATE);
 
     if (direct != 0)
     {
@@ -173,6 +215,11 @@ int rtlsdr_source_run(void)
     }
 
     rtlsdr_reset_buffer(dev);
+    if (!iq_opt.rtl_rate_x1 && (decim = rtl_decim_new()) == NULL)
+    {
+        printf("out of memory\n");
+        goto close_dev;
+    }
     if (iq_ring_init() != 0)
     {
         printf("out of memory\n");
@@ -199,6 +246,8 @@ int rtlsdr_source_run(void)
 close_dev:
     rtlsdr_close(dev);
     dev = NULL;
+    rtl_decim_free(decim);
+    decim = NULL;
     return failed;
 }
 

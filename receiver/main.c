@@ -254,6 +254,7 @@ static int read_settings(void)
     store_get("rx.upconv", v, sizeof(v), "0"); iq_opt.rtl_upconverter_hz = atol(v);
     store_get("rx.gain", v, sizeof(v), "auto"); iq_opt.rtl_gain_tenths = strcmp(v, "auto") == 0 ? -1 : (int) (atof(v) * 10.0 + 0.5);
     store_get("rx.ppm", v, sizeof(v), "0"); iq_opt.rtl_ppm = atoi(v);
+    store_get("rx.rtl_rate", v, sizeof(v), "4"); iq_opt.rtl_rate_x1 = v[0] == '1';
     return 1;
 }
 
@@ -395,6 +396,8 @@ static void usage(const char *prog)
 "  -u hertz    local oscillator of an external upconverter, e.g. 125000000\n"
 "  -g gain     tuner gain in dB (default: automatic). Not used in direct sampling.\n"
 "  -P ppm      crystal correction\n"
+"  -r 1        ask the dongle for 252000 S/s instead of 1008000 S/s filtered and decimated\n"
+"              by 4 in the program (the default)\n"
 "HackRF One (1 MHz and up; it has no automatic gain):\n"
 "  -L dB       IF gain, 0 to 40 in steps of 8 (default 16)\n"
 "  -V dB       baseband gain, 0 to 62 in steps of 2 (default 20)\n"
@@ -417,7 +420,7 @@ int main(int argc, char **argv)
 
     setvbuf(stdout, NULL, _IOLBF, 0);
     opterr = 0;
-    while ((c = getopt(argc, argv, "nk:s:l:mI:o:bqp:S:i:D:u:g:P:f:O:tK:W:L:V:Ah")) != -1) {
+    while ((c = getopt(argc, argv, "nk:s:l:mI:o:bqp:S:i:D:u:g:P:r:f:O:tK:W:L:V:Ah")) != -1) {
         switch (c) {
         case 'n': service_mode = 1; break;
         case 'k': fixed_khz = atof(optarg); break;
@@ -444,6 +447,7 @@ int main(int argc, char **argv)
         case 'u': iq_opt.rtl_upconverter_hz = atol(optarg); break;
         case 'g': iq_opt.rtl_gain_tenths = (int) (atof(optarg) * 10.0 + 0.5); break;
         case 'P': iq_opt.rtl_ppm = atoi(optarg); break;
+        case 'r': iq_opt.rtl_rate_x1 = optarg[0] == '1'; break;
         case 'f': iq_opt.file_path = optarg; source_name = "file"; break;
         case 'O': channel_offset = atof(optarg); break;
         case 't': iq_opt.file_realtime = 1; break;

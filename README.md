@@ -8,9 +8,9 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 > **Aviso.** Este programa es una ayuda. No sustituye a los equipos ni a las publicaciones oficiales, y las cartas recibidas pueden llegar incompletas o deformadas.
 
-> **Estado: versión 0.6.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
+> **Estado: versión 0.7.0, en construcción.** Están hechos el descodificador, el programa receptor, la interfaz web, los servicios y una lista de 21 estaciones con sus horarios. **Falta** lo más importante: la prueba con una señal real del aire. El detalle está en [Estado](#estado).
 
-📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.6.0](docs/releases/v0.6.0.md)
+📘 [Normas que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 0.7.0](docs/releases/v0.7.0.md)
 
 ## Vista previa
 
@@ -48,7 +48,7 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 ## Estado
 
-Hecho y comprobado en el PC (`make check`, 209 comprobaciones):
+Hecho y comprobado en el PC (`make check`, 224 comprobaciones):
 
 - el descodificador, con señales generadas por las propias pruebas: las cuatro velocidades, los dos índices, ruido, error de reloj de ±60 ppm, receptor 700 Hz fuera de frecuencia, tono de inicio corto, señal que se pierde;
 - la cadena entera, de las muestras del receptor a la imagen PNG;
@@ -239,6 +239,7 @@ El servicio lo arranca con `-q -n`. A mano sirve para probar un equipo, escuchar
 | `-p A` \| `B` \| `C` | SDRplay: toma de antena |
 | `-S <serie>` | Elige el equipo por su número de serie |
 | `-i`, `-D`, `-u`, `-g`, `-P` | RTL-SDR: número de equipo, muestreo directo, conversor externo, ganancia y corrección en ppm |
+| `-r 1` | RTL-SDR: pide al equipo 252000 muestras/s, como antes de la 0.7.0, en vez de 1008000 con filtro (de serie) |
 | `-L`, `-V`, `-A` | HackRF One: ganancia de FI (0 a 40 dB, de 8 en 8), ganancia de banda base (0 a 62 dB, de 2 en 2) y amplificador de RF |
 | `-f <archivo>` | Descodifica una grabación: I/Q a 252000 muestras/s (`.wav` de 16 bits o 8 bits sin signo) |
 | `-O <Hz>` | Dónde está el canal en la grabación respecto a su centro (de serie, 20000) |
@@ -274,7 +275,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/wefax` (`
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `wefaxreceiver` y `wefaxwebserver` |
-| `make check` | Pasa las pruebas (209 comprobaciones) |
+| `make check` | Pasa las pruebas (224 comprobaciones) |
 | `sudo make install` | Instala los programas, la interfaz y la lista de estaciones; conserva cartas y ajustes |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -318,6 +319,12 @@ Un [KiwiSDR](http://kiwisdr.com) es un receptor de onda corta (0 a 30 MHz) que s
 ![El KiwiSDR en la pestaña Receptor](docs/img/web_kiwi.png)
 
 El protocolo es el del cliente de referencia, [kiwiclient](https://github.com/jks-prv/kiwiclient), leído de su código; no se copia nada de él. **Sin probar con un KiwiSDR de verdad.**
+
+### RTL-SDR
+
+Desde la 0.7.0 el RTL-SDR se muestrea a 1 008 000 muestras/s y el programa filtra y se queda con una de cada cuatro, en vez de pedirle las 252 000 con las que trabaja el resto. Es una mejora de **bartelvdh** en su receptor de NAVTEX, donde vio que un RTL-SDR «da malos resultados» a 252 000 muestras/s; de él viene también el filtro de FI del sintonizador a 350 kHz, que solo actúa cuando la antena pasa por el sintonizador (RTL-SDR Blog V4, conversor externo), no en muestreo directo. La ganancia sigue siendo automática salvo que se indique otra.
+
+Si con su equipo fuese peor, **Receptor > Muestreo** vuelve a las 252 000 muestras/s. **Sin probar con señal real**: solo que el filtro deja pasar el canal y quita lo que se plegaría sobre él.
 
 ### HackRF One
 

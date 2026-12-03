@@ -36,6 +36,7 @@ Para recibir con equipos SDRplay, el programa se enlaza con la API de SDRplay, q
 | :--- | :--- | :--- |
 | `receiver/sdrplay_source.c` | La secuencia de llamadas a la API de SDRplay es la del receptor de [Navtex](https://github.com/EA7JRS/Navtex), que procede de Navtex de bartelvdh | MIT; su aviso y el texto de la licencia, en [LICENSE-MIT-original](LICENSE-MIT-original) |
 | `receiver/rtl_source.c`, `receiver/file_source.c`, `receiver/iq_source.h` | Del fork EA7JRS/Navtex, del mismo autor que este proyecto | GPL-3.0-or-later |
+| `receiver/rtl_decim.*` y el muestreo del RTL-SDR en `receiver/rtl_source.c` | Código nuevo, compartido con EA7JRS/Navtex. La idea de muestrear a cuatro veces la velocidad y decimar en el programa, y el filtro de FI a 350 kHz, son de bartelvdh ([bartelvdh/Navtex](https://github.com/bartelvdh/Navtex), commits 5957657 y 442b212); no se copió su código | GPL-3.0-or-later |
 | Descodificador (`receiver/wefax_decoder.c`) | Código nuevo. Los tonos y el pulso de enfasado son los del Manual n.º 386 de la OMM; se consultó cómo los trata fldigi (W1HKJ y otros, GPL-3) | GPL-3.0-or-later |
 
 ## Bibliotecas con las que se enlaza
