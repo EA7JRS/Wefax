@@ -27,6 +27,9 @@ install-data-hook:
 	$(MKDIR_P) $(DESTDIR)$(wefaxdir)/charts
 	@chmod 775 $(DESTDIR)$(wefaxdir) $(DESTDIR)$(wefaxdir)/charts
 	@# in a root session there is no SUDO_USER: then, the user tools/instalar-servicios.sh noted down
+	@if [ -z "$(DESTDIR)" ] && [ "$$(id -u)" = 0 ] && { [ -z "$$SUDO_USER" ] || [ "$$SUDO_USER" = root ]; }; then \
+	  echo "AVISO: sesion de root. Instale con su usuario normal y sudo (sudo make install): como root las carpetas pueden quedar a nombre de root y los servicios no podran escribir en ellas." >&2; \
+	fi
 	@if [ -z "$(DESTDIR)" ]; then \
 	  U="$$SUDO_USER"; \
 	  if [ -z "$$U" ] || [ "$$U" = root ]; then U="$$(sed -n 's/^USUARIO=//p' /usr/local/share/wefax/actualizar.conf 2>/dev/null | head -1)"; fi; \
