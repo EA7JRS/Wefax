@@ -111,6 +111,13 @@
 
     <section id="vista-receptor" aria-label="Receptor" hidden>
       <p class="nota">El receptor usa un equipo SDRplay, RTL-SDR o HackRF One, o un KiwiSDR de la red, y sigue el horario de las estaciones elegidas. Los cambios se aplican solos en unos segundos.</p>
+      <div class="tarjetas" id="receptor"></div>
+      <p class="aviso" id="estado-receptor" hidden></p>
+      <p class="nota">Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «sin equipo», puede estar desconectado o en uso por otro programa (por ejemplo, SDRconnect o SDR++): se sigue intentando cada 15 segundos. Esta página no tiene contraseña: solo en una red de confianza.</p>
+    </section>
+
+    <section id="vista-ajustes" aria-label="Configuración" hidden>
+      <p class="nota">Ajustes generales de Wefax. El equipo de radio, lo que se recibe y la predicción de propagación están en la pestaña Receptor; las estaciones que se siguen, en Estaciones.</p>
       <div class="tarjeta" id="tarjeta-posicion">
         <h2>Mi posición</h2>
         <p class="nota">Con la posición, las estaciones se ordenan por distancia y la frecuencia «automática» se elige según sea de día o de noche en el camino hasta cada una.</p>
@@ -124,9 +131,6 @@
         <p class="nota" id="posicion-actual"></p>
         <p class="aviso" id="estado-posicion" hidden></p>
       </div>
-      <div class="tarjetas" id="receptor"></div>
-      <p class="aviso" id="estado-receptor" hidden></p>
-      <p class="nota">Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «sin equipo», puede estar desconectado o en uso por otro programa (por ejemplo, SDRconnect o SDR++): se sigue intentando cada 15 segundos. Esta página no tiene contraseña: solo en una red de confianza.</p>
     </section>
 
     <section id="vista-acerca" aria-label="Acerca de" hidden>

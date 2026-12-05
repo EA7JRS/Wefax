@@ -166,7 +166,7 @@ sudo sh tools/instalar-servicios.sh
 sudo ufw allow from 192.168.0.0/16 to any port 8081 proto tcp
 ```
 
-**8. Abrir la interfaz:** `http://<equipo>:8081/` desde cualquier equipo de la red. Elija las estaciones en la pestaña **Estaciones**, y el equipo en **Receptor** (el botón de la rueda); después marque **Encendido**. Hasta entonces el receptor no toca ningún equipo.
+**8. Abrir la interfaz:** `http://<equipo>:8081/` desde cualquier equipo de la red. Elija las estaciones en la pestaña **Estaciones**, y el equipo en **Receptor**; después marque **Encendido**. Su posición, si no hay GPS, se escribe en **Configuración** (el botón de la rueda). Hasta entonces el receptor no toca ningún equipo.
 
 **Si algo no arranca:** `systemctl status wefax-web --no-pager` y `journalctl -u wefax-receiver -n 30 --no-pager` dicen por qué.
 

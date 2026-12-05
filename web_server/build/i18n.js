@@ -70,6 +70,7 @@ window.WEFAX_I18N = (function () {
  "crepúsculo": "twilight",
  "día": "day",
  "Mi posición": "My position",
+ "Ajustes generales de Wefax. El equipo de radio, lo que se recibe y la predicción de propagación están en la pestaña Receptor; las estaciones que se siguen, en Estaciones.": "General settings of Wefax. The radio device, what is received and the propagation prediction are in the Receiver tab; the stations followed, in Stations.",
  "Mi posición: ": "My position: ",
  "Sin posición. ": "No position. ",
  "Se cambia en Configuración (el botón de la rueda).": "Change it in Settings (the gear button).",

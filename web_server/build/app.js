@@ -568,16 +568,20 @@
   }
 
   // ---- pestañas
+  // Una vista cada vez: las pestañas de la barra y, aparte, Configuración (el botón de la rueda)
+  var VISTAS = ['cartas', 'horario', 'estaciones', 'receptor', 'ajustes', 'acerca'];
+  function mostrarVista(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (q) { q.classList.toggle('activa', q.getAttribute('data-vista') === v); });
+    $('ajustes-boton').classList.toggle('activa', v === 'ajustes');
+    $('ajustes-boton').setAttribute('aria-pressed', v === 'ajustes' ? 'true' : 'false');
+    VISTAS.forEach(function (n) { $('vista-' + n).hidden = n !== v; });
+    if (v === 'horario') pintarHorario();
+    if (v === 'estaciones') pintarEstaciones();
+    if (v === 'ajustes') pintarPosicion();
+    try { history.replaceState(null, '', '#' + v); } catch (e) { /* da igual */ }
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (p) {
-    p.addEventListener('click', function () {
-      var v = p.getAttribute('data-vista');
-      Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (q) { q.classList.toggle('activa', q === p); });
-      ['cartas', 'horario', 'estaciones', 'receptor', 'acerca'].forEach(function (n) { $('vista-' + n).hidden = n !== v; });
-      if (v === 'horario') pintarHorario();
-      if (v === 'estaciones') pintarEstaciones();
-      if (v === 'receptor') pintarPosicion();
-      try { history.replaceState(null, '', '#' + v); } catch (e) { /* da igual */ }
-    });
+    p.addEventListener('click', function () { mostrarVista(p.getAttribute('data-vista')); });
   });
   $('usar-gps').addEventListener('change', function () {
     guardar('position_source', $('usar-gps').checked ? 'gps' : 'manual', 'estado-posicion').then(pintarEstaciones);
@@ -655,16 +659,13 @@
     b.addEventListener('click', function () { I18N.poner(otro); });
   })();
 
-  // Configuración: atajo de la cabecera a la pantalla de ajustes (Receptor, con la posición arriba)
+  // Configuración: el botón de la rueda abre su propia vista, con los ajustes generales (la posición)
   (function () {
     var b = $('ajustes-boton');
     b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></svg>';
     b.title = tr('Configuración');
     b.setAttribute('aria-label', b.title);
-    b.addEventListener('click', function () {
-      var p = document.querySelector('.pestana[data-vista="receptor"]');
-      if (p) p.click();
-    });
+    b.addEventListener('click', function () { mostrarVista('ajustes'); });
   })();
 
   // Pantalla completa: útil en una pantalla táctil o en un equipo dedicado. Donde el navegador no la tiene (iPhone), el botón no sale.
@@ -767,8 +768,8 @@
     return leer('/api/settings').then(function (a) { ajustes = a; }).catch(function () {});
   }).then(function () {
     pintarEstaciones(); pintarReceptor(); pintarHorario();
-    var v = (location.hash || '').slice(1), p = v && document.querySelector('.pestana[data-vista="' + v.replace(/[^a-z]/g, '') + '"]');
-    if (p) p.click();
+    var v = (location.hash || '').slice(1);
+    if (VISTAS.indexOf(v) >= 0) mostrarVista(v);
     leerTodo();
     setInterval(leerTodo, 5000);
     setInterval(pintarHora, 1000);
