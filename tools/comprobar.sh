@@ -86,7 +86,7 @@ if [ -d "$DATOS" ]; then
   [ -f "$DATOS/build/index.html" ] && ok "interfaz web instalada ($(date -r "$DATOS/build/index.html" '+%Y-%m-%d %H:%M'))" || mal "falta $DATOS/build: sudo make install"
   [ -f "$DATOS/Wefax.db" ] && ok "base de datos: $(du -h "$DATOS/Wefax.db" | cut -f1)" || aviso "aún no hay base de datos ($DATOS/Wefax.db)"
   [ "$(stat -c %U "$DATOS")" = "$USUARIO_SVC" ] || aviso "el dueño de $DATOS no es el usuario del servicio ($USUARIO_SVC): sudo sh tools/instalar-servicios.sh"
-  [ -d "$DATOS/.git" ] && aviso "hay un clon de git dentro de $DATOS: el código debe ir en /opt/wefax-src"
+  [ -d "$DATOS/.git" ] && { [ "$(sed -n 's/^REPO=//p' "$CONF" 2>/dev/null | head -1)" = /opt/wefax-src ] && dato "en $DATOS queda el código de la instalación antigua: ya no se usa (el bueno está en /opt/wefax-src)" || aviso "hay un clon de git dentro de $DATOS: el código debe ir en /opt/wefax-src"; }
   [ -d "$DATOS/charts" ] && dato "cartas guardadas: $(find "$DATOS/charts" -name '*.png' 2>/dev/null | wc -l)"
   [ -d "$DATOS/itshfbc" ] && ok "VOACAP instalado (predicción de propagación)" || dato "VOACAP sin instalar (opcional: sudo sh tools/instalar-voacap.sh)"
 else mal "$DATOS no existe: sudo make install"; fi
