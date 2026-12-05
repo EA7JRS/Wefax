@@ -4,6 +4,7 @@ Las entradas dicen también qué se probó y qué no.
 
 ## Sin publicar
 
+- **Aspecto automático de serie**: quien no haya elegido aspecto ve la página clara de día y oscura de noche, por el sol en la posición del receptor (sin posición, clara de 8 a 20 h). Antes, de serie, seguía al sistema. Quien ya eligió uno lo conserva.
 - **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
 - README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/wefax-src` y los fallos corrientes.
 - **Todo lo que se ajusta, en el botón de la rueda**: desaparecen de la cabecera las pestañas Receptor y Acerca de. La rueda (Configuración) abre una sola pantalla con el equipo, lo que se recibe, la predicción de propagación, «Mi posición» (antes en Estaciones; allí queda una línea que dice cuál se usa) y, al final, Acerca de con la tarjeta de actualización. La cabecera queda en Cartas, Horario y Estaciones. Las direcciones `#receptor` y `#acerca` de antes llevan a Configuración. Probado en el navegador con la página servida aparte; las capturas del README son las de antes.
