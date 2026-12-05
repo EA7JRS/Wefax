@@ -158,7 +158,7 @@ sudo make install
 sudo sh tools/instalar-servicios.sh
 ```
 
-*Ha ido bien si* al final dice `wefax-web: active` y `wefax-receiver: active`, y «Actualización desde la página (Acerca de): sí, desde /opt/wefax-src». Si dice que el cortafuegos no abre el puerto, da también la orden para abrirlo.
+*Ha ido bien si* al final dice `wefax-web: active` y `wefax-receiver: active`, y «Actualización desde la página (Configuración): sí, desde /opt/wefax-src». Si dice que el cortafuegos no abre el puerto, da también la orden para abrirlo.
 
 **7. El puerto.** La página queda en el **8081**. Si ese puerto ya lo usa otro programa (Navtex usa de serie el 8080 y Wefax el 8081), cámbielo en `/etc/default/wefax` (línea `WEB_PORT=`) y reinicie: `sudo systemctl restart wefax-web`. Si hay cortafuegos, ábralo a su red local (ponga su rango: `10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`):
 
@@ -166,7 +166,7 @@ sudo sh tools/instalar-servicios.sh
 sudo ufw allow from 192.168.0.0/16 to any port 8081 proto tcp
 ```
 
-**8. Abrir la interfaz:** `http://<equipo>:8081/` desde cualquier equipo de la red. Elija las estaciones en la pestaña **Estaciones**, y el equipo en **Receptor**; después marque **Encendido**. Su posición, si no hay GPS, se escribe en **Configuración** (el botón de la rueda). Hasta entonces el receptor no toca ningún equipo.
+**8. Abrir la interfaz:** `http://<equipo>:8081/` desde cualquier equipo de la red. Elija las estaciones en la pestaña **Estaciones**. El equipo se elige en **Configuración** (el botón de la rueda de la cabecera); allí mismo se marca **Encendido** y, si no hay GPS, se escribe la posición. Hasta entonces el receptor no toca ningún equipo.
 
 **Si algo no arranca:** `systemctl status wefax-web --no-pager` y `journalctl -u wefax-receiver -n 30 --no-pager` dicen por qué.
 
@@ -183,7 +183,7 @@ Con su usuario, sin `sudo`. Cada línea sale como `[ OK ]`, `[AVISO]` (no impide
 
 ### Actualizar
 
-Hay dos formas, y hacen lo mismo: el botón de la página (Acerca de > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
+Hay dos formas, y hacen lo mismo: el botón de la página (Configuración > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
 
 Desde la carpeta del código y **con su usuario**, no como `root`; solo los pasos 4 a 6 llevan `sudo`:
 
@@ -268,7 +268,7 @@ sudo make uninstall                              # quita los programas de /usr/l
 
 ## Actualizar desde la página
 
-En **Acerca de** hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
+En **Configuración** (el botón de la rueda), al final, hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
 
 - **Cómo funciona.** La interfaz web no tiene privilegios y no actualiza nada: solo deja una petición en `/opt/Wefax/actualizar.pedido`. systemd (`wefax-update.path`) la ve y arranca como root el ayudante `/usr/local/share/wefax/actualizar.sh`, que hace el trabajo y lo va contando en `/opt/Wefax/actualizacion.json`; el detalle de la compilación queda en `/opt/Wefax/actualizacion.log`. El código se descarga y se compila con el dueño de la carpeta del código; solo la instalación va como root.
 - **Qué hace falta.** Que el código sea un clon de git y haber ejecutado desde su carpeta `sudo sh tools/instalar-servicios.sh` con esta versión o una posterior (la primera vez, a mano: es lo que monta el ayudante). Internet.
@@ -409,7 +409,7 @@ Un [KiwiSDR](http://kiwisdr.com) es un receptor de onda corta (0 a 30 MHz) que s
 - **Qué se le pide.** Modo I/Q de 12 kHz centrado en el canal, sin compresión; Wefax hace el resto. La antena y la ganancia son cosa del KiwiSDR.
 - **Sin cifrar.** La conexión es `ws://` y la contraseña se guarda como un ajuste más, a la vista de quien abra la página.
 
-![El KiwiSDR en la pestaña Receptor](docs/img/web_kiwi.png)
+![El KiwiSDR en Configuración](docs/img/web_kiwi.png)
 
 El protocolo es el del cliente de referencia, [kiwiclient](https://github.com/jks-prv/kiwiclient), leído de su código; no se copia nada de él. **Sin probar con un KiwiSDR de verdad.**
 
@@ -417,7 +417,7 @@ El protocolo es el del cliente de referencia, [kiwiclient](https://github.com/jk
 
 En el RSPdx y el RSPdx-R2 se elige la toma de antena (A, B o C); la alimentación por el coaxial solo existe en la toma B.
 
-**Ganancia** (desde la 0.8.0, pestaña Receptores). El SDRplay tiene dos etapas y las dos se pueden fijar:
+**Ganancia** (desde la 0.8.0, en Configuración). El SDRplay tiene dos etapas y las dos se pueden fijar:
 
 | Ajuste | Qué es | De serie |
 | :--- | :--- | :--- |
@@ -443,7 +443,7 @@ Un [HackRF One](https://github.com/greatscottgadgets/hackrf) recibe desde 1 MHz,
 - **Solo recibe.** El HackRF puede emitir, pero Wefax no tiene nada que lo ponga a emitir.
 - **Cómo se usa.** Se le piden 2 016 000 muestras por segundo, 20 kHz por debajo del canal, y un filtro se queda con una de cada ocho: las 252 000 del resto del programa. Lo que caería sobre el canal al reducir queda más de 70 dB por debajo.
 
-![El HackRF One en la pestaña Receptor](docs/img/web_hackrf.png)
+![El HackRF One en Configuración](docs/img/web_hackrf.png)
 
 *Captura de un equipo de pruebas sin HackRF enchufado, con una estación de muestra; se tomó antes de numerar la versión, por eso la cabecera dice v0.4.0.*
 
@@ -500,7 +500,7 @@ Opcional. [VOACAP](https://www.voacap.com) es el programa de predicción de onda
 sudo sh tools/instalar-voacap.sh        # como root sin sudo: --usuario <nombre>
 ```
 
-El **número de manchas solares** que necesita VOACAP se lee solo, una vez al día, de los índices solares diarios del SWPC de la NOAA (la misma fuente que S.A.T.-APRS+): se toma la media de los cerca de 30 días que trae ese archivo, y si no hubiera número de manchas se estima con el flujo de 10,7 cm, (flujo − 64) × 0,9, como hace S.A.T.-APRS+. Lo hace `wefax-manchas.timer`, que monta el instalador de servicios; a mano, `sh tools/actualizar-manchas.sh`. No es el número suavizado de 12 meses que VOACAP pide en rigor, sino la media observada del último mes; quien quiera el suavizado puede escribirlo en la pestaña **Receptor**, y manda ese. Con eso y la posición, en medio minuto:
+El **número de manchas solares** que necesita VOACAP se lee solo, una vez al día, de los índices solares diarios del SWPC de la NOAA (la misma fuente que S.A.T.-APRS+): se toma la media de los cerca de 30 días que trae ese archivo, y si no hubiera número de manchas se estima con el flujo de 10,7 cm, (flujo − 64) × 0,9, como hace S.A.T.-APRS+. Lo hace `wefax-manchas.timer`, que monta el instalador de servicios; a mano, `sh tools/actualizar-manchas.sh`. No es el número suavizado de 12 meses que VOACAP pide en rigor, sino la media observada del último mes; quien quiera el suavizado puede escribirlo en **Configuración**, y manda ese. Con eso y la posición, en medio minuto:
 
 - cada frecuencia de cada estación enseña una tira de 24 casillas, de las 00 a las 23 UTC: cuanto más llena, más días del mes llega bien a esa hora;
 - la frecuencia «automática» pasa a ser la más fiable a la hora de cada emisión (entre iguales, la de señal más fuerte), y el estado dice su porcentaje;

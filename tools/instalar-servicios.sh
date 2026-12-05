@@ -13,9 +13,9 @@
 #   1. deja /opt/Wefax (cartas y base de datos) a nombre del usuario de servicio;
 #   2. crea /etc/default/wefax (puerto de la interfaz web) si no existe;
 #   3. instala y arranca la interfaz web y el receptor, sin root. El receptor
-#      no toca ningún equipo hasta que se enciende en la web, pestaña Receptor;
+#      no toca ningún equipo hasta que se enciende en la web, en Configuración (la rueda);
 #   4. instala el ayudante de actualización: el botón «Actualizar» de la página
-#      (Acerca de) descarga, compila e instala la versión nueva desde esta carpeta.
+#      (Configuración) descarga, compila e instala la versión nueva desde esta carpeta.
 set -eu
 
 USUARIO="${SUDO_USER:-}"
@@ -109,12 +109,12 @@ PUERTO="$(sed -n 's/^WEB_PORT=\([0-9][0-9]*\).*/\1/p' /etc/default/wefax | head 
 echo "wefax-web:       $(systemctl is-active wefax-web.service 2>/dev/null || true)  (http://<este equipo>:${PUERTO:-8081}/)"
 echo "wefax-receiver:  $(systemctl is-active wefax-receiver.service 2>/dev/null || true)"
 if [ "$ACTUALIZA" = si ]; then
-  echo "Actualización desde la página (Acerca de): sí, desde $DIR"
+  echo "Actualización desde la página (Configuración): sí, desde $DIR"
   case "$DIR/" in /opt/Wefax/*) echo "  Aviso: el código está dentro de /opt/Wefax, la carpeta de datos: el botón no actualizará. Clónelo en otra carpeta (por ejemplo /opt/wefax-src) y ejecute esto desde ella." ;; esac
 else
   echo "Actualización desde la página: no (esta carpeta no es un clon de git)"
 fi
-echo "El receptor espera a que elija estaciones y lo encienda en la web (pestañas Estaciones y Receptor)."
+echo "El receptor espera a que elija estaciones y lo encienda en la web (pestaña Estaciones y Configuración, el botón de la rueda)."
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
   if ! ufw status | grep -q "^${PUERTO:-8081}/tcp"; then
     echo "El cortafuegos está activo y no abre el puerto ${PUERTO:-8081}. Para la red local, por ejemplo:"

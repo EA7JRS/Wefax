@@ -319,3 +319,5 @@ input[type="number"] { font: inherit; color: var(--texto); background: var(--pan
 .frecs .tira { display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; padding: 0 0 6px; border-top: 0; height: 20px; align-items: end; }
 .frecs .tira .h { display: block; height: calc(3px + 11px * var(--r, 0)); background: var(--acento); opacity: calc(0.25 + 0.75 * var(--r, 0)); border-radius: 1px; }
 .frecs .tira .h.ya { outline: 1px solid var(--texto); outline-offset: 1px; }
+/* Título que separa Acerca de dentro de Configuración */
+h2.separa { margin: 28px 0 12px; font-size: 15px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }

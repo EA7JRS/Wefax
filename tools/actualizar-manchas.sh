@@ -11,7 +11,7 @@
 #
 # No es el número suavizado de 12 meses que pide VOACAP en rigor, sino la media
 # observada del último mes: se le parece mucho y no hay que tocar nada. Quien
-# quiera el suavizado puede escribirlo en la web (pestaña Receptor), y manda ese.
+# quiera el suavizado puede escribirlo en la web (en Configuración, el botón de la rueda), y manda ese.
 #
 #   sh tools/actualizar-manchas.sh [http://127.0.0.1:8081]
 #

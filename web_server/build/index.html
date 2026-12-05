@@ -29,7 +29,6 @@
       <button type="button" class="pestana activa" data-vista="cartas">Cartas</button>
       <button type="button" class="pestana" data-vista="horario">Horario</button>
       <button type="button" class="pestana" data-vista="estaciones">Estaciones</button>
-      <button type="button" class="pestana" data-vista="receptor">Receptor</button>
       <div class="ajustes-vista">
         <button type="button" class="boton-icono" id="pantalla-boton" aria-label="Pantalla completa" hidden></button>
         <button type="button" class="boton-icono" id="ajustes-boton" aria-label="Configuración"></button>
@@ -45,7 +44,6 @@
         </div>
         <button type="button" class="boton-icono" id="idioma-boton" aria-label="Idioma"></button>
       </div>
-      <button type="button" class="pestana" data-vista="acerca">Acerca de</button>
     </nav>
   </header>
 
@@ -103,21 +101,15 @@
 
     <section id="vista-estaciones" aria-label="Estaciones" hidden>
       <p class="nota" id="posicion-resumen"></p>
-      <p class="nota">Elija las estaciones que quiere recibir. La frecuencia «automática» sigue una regla sencilla: de noche en el camino, la más baja; de día, la más alta; en el crepúsculo, la de en medio. Es una orientación, no una previsión de propagación: si otra llega mejor, elíjala. Sin posición se usa la de en medio. En onda corta la distancia no decide si una estación se recibe. Con VOACAP instalado (pestaña Receptor) la automática es la de mayor fiabilidad a esa hora, y cada frecuencia enseña sus 24 horas UTC.</p>
+      <p class="nota">Elija las estaciones que quiere recibir. La frecuencia «automática» sigue una regla sencilla: de noche en el camino, la más baja; de día, la más alta; en el crepúsculo, la de en medio. Es una orientación, no una previsión de propagación: si otra llega mejor, elíjala. Sin posición se usa la de en medio. En onda corta la distancia no decide si una estación se recibe. Con VOACAP instalado (en Configuración) la automática es la de mayor fiabilidad a esa hora, y cada frecuencia enseña sus 24 horas UTC.</p>
       <div class="tarjetas" id="estaciones"></div>
       <p class="aviso" id="estado-estaciones" hidden></p>
       <p class="nota" id="fuente-estaciones"></p>
     </section>
 
-    <section id="vista-receptor" aria-label="Receptor" hidden>
+    <section id="vista-ajustes" aria-label="Configuración" hidden>
       <p class="nota">El receptor usa un equipo SDRplay, RTL-SDR o HackRF One, o un KiwiSDR de la red, y sigue el horario de las estaciones elegidas. Los cambios se aplican solos en unos segundos.</p>
       <div class="tarjetas" id="receptor"></div>
-      <p class="aviso" id="estado-receptor" hidden></p>
-      <p class="nota">Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «sin equipo», puede estar desconectado o en uso por otro programa (por ejemplo, SDRconnect o SDR++): se sigue intentando cada 15 segundos. Esta página no tiene contraseña: solo en una red de confianza.</p>
-    </section>
-
-    <section id="vista-ajustes" aria-label="Configuración" hidden>
-      <p class="nota">Ajustes generales de Wefax. El equipo de radio, lo que se recibe y la predicción de propagación están en la pestaña Receptor; las estaciones que se siguen, en Estaciones.</p>
       <div class="tarjeta" id="tarjeta-posicion">
         <h2>Mi posición</h2>
         <p class="nota">Con la posición, las estaciones se ordenan por distancia y la frecuencia «automática» se elige según sea de día o de noche en el camino hasta cada una.</p>
@@ -131,9 +123,9 @@
         <p class="nota" id="posicion-actual"></p>
         <p class="aviso" id="estado-posicion" hidden></p>
       </div>
-    </section>
-
-    <section id="vista-acerca" aria-label="Acerca de" hidden>
+      <p class="aviso" id="estado-receptor" hidden></p>
+      <p class="nota">Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «sin equipo», puede estar desconectado o en uso por otro programa (por ejemplo, SDRconnect o SDR++): se sigue intentando cada 15 segundos. Esta página no tiene contraseña: solo en una red de confianza.</p>
+      <h2 class="separa">Acerca de</h2>
       <div class="tarjeta acerca">
         <h2>Wefax</h2>
         <p>Receptor de radiofacsímil meteorológico (WEFAX) por software para SDRplay, RTL-SDR, HackRF One y KiwiSDR: sigue el horario de las estaciones de onda corta, recibe sus cartas en segundo plano y las guarda como imágenes.</p>
@@ -147,6 +139,7 @@
       </div>
       <div class="tarjeta acerca" id="actualizar"></div>
     </section>
+
   </main>
 
   <dialog class="visor" id="visor">

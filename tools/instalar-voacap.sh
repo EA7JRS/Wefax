@@ -64,5 +64,5 @@ else
   exit 1
 fi
 systemctl restart wefax-web.service 2>/dev/null || true
-echo "Ahora, en la web de Wefax, pestaña Receptor, escriba el número de manchas solares del mes"
+echo "Ahora, en la web de Wefax, en Configuración (el botón de la rueda), escriba el número de manchas solares del mes"
 echo "(o ejecute: sh tools/actualizar-manchas.sh). La tabla aparece en medio minuto."

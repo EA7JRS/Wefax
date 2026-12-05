@@ -6,7 +6,7 @@ Las entradas dicen también qué se probó y qué no.
 
 - **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
 - README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/wefax-src` y los fallos corrientes.
-- **Configuración con vista propia**: el botón de la rueda ya no lleva a la pestaña Receptor; abre su propia pantalla, con los ajustes generales. La tarjeta «Mi posición» (usar la del GPS o escribir una) estaba en Estaciones y ahora está ahí; en Estaciones queda una línea que dice qué posición se usa. Receptor se queda solo con el equipo, lo que se recibe y la predicción. Probado en el navegador con la página servida aparte.
+- **Todo lo que se ajusta, en el botón de la rueda**: desaparecen de la cabecera las pestañas Receptor y Acerca de. La rueda (Configuración) abre una sola pantalla con el equipo, lo que se recibe, la predicción de propagación, «Mi posición» (antes en Estaciones; allí queda una línea que dice cuál se usa) y, al final, Acerca de con la tarjeta de actualización. La cabecera queda en Cartas, Horario y Estaciones. Las direcciones `#receptor` y `#acerca` de antes llevan a Configuración. Probado en el navegador con la página servida aparte; las capturas del README son las de antes.
 - Los guiones de `tools/` son ejecutables: `sudo tools/instalar-servicios.sh` funciona también sin `sh`.
 
 ## [0.8.0] - 2026-12-04
