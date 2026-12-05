@@ -97,13 +97,24 @@ Comprobado en un equipo real (Debian 13, con la API de SDRplay y librtlsdr): com
 
 ## Instalación
 
-**1. Dependencias.** Si va a usar un SDRplay, instale antes su API.
+> **Con qué usuario.** Todas las órdenes de este apartado se dan con **su usuario normal**, no como `root`: las que necesitan permisos de administrador llevan `sudo` delante, y las que no lo llevan no lo necesitan. No abra una sesión de root (`sudo su`, `su -`): `git` protesta en una carpeta que no es suya, `~` deja de ser su carpeta, y los servicios quedarían a nombre de `root`. En cada paso se dice quién lo hace.
+
+| Paso | Quién |
+|---|---|
+| 1. Dependencias | `sudo` |
+| 2. Descargar el código | `sudo` solo para crear `/opt/wefax-src`; el `git clone`, su usuario |
+| 3. Compilar · 4. Comprobar | su usuario |
+| 5. Instalar los programas | `sudo` |
+| 6. Montar los servicios | `sudo` (el servicio corre con su usuario, no con `root`) |
+| Actualizar | `git pull` y compilar, su usuario; `make install` y reiniciar, `sudo` |
+
+**1. Dependencias.** *(con `sudo`)* Si va a usar un SDRplay, instale antes su API.
 
 ```bash
 sudo apt install git build-essential autoconf automake zlib1g-dev libcjson-dev libsqlite3-dev libmicrohttpd-dev librtlsdr-dev libhackrf-dev curl
 ```
 
-**2. Descargar el código.** En `/opt/wefax-src`, a nombre de su usuario. No en `/opt/Wefax`: esa es la carpeta de la interfaz instalada y de los datos.
+**2. Descargar el código.** *(su usuario; `sudo` solo para crear la carpeta)* En `/opt/wefax-src`, a nombre de su usuario. No en `/opt/Wefax`: esa es la carpeta de la interfaz instalada y de los datos.
 
 ```bash
 sudo mkdir -p /opt/wefax-src && sudo chown "$USER" /opt/wefax-src
@@ -111,7 +122,7 @@ git clone https://github.com/EA7JRS/Wefax.git /opt/wefax-src
 cd /opt/wefax-src
 ```
 
-**3. Compilar.**
+**3. Compilar.** *(su usuario, sin `sudo`)*
 
 ```bash
 autoreconf -i && automake --add-missing; autoreconf
@@ -121,19 +132,19 @@ make
 
 `./configure` acaba con una línea como `receivers: SDRplay yes, RTL-SDR yes, HackRF yes`: compruebe que el suyo dice `yes`.
 
-**4. Comprobar (opcional).** Pasa las pruebas del descodificador, la cadena hasta la imagen, la base de datos y el horario; no toca la instalación.
+**4. Comprobar (opcional).** *(su usuario)* Pasa las pruebas del descodificador, la cadena hasta la imagen, la base de datos y el horario; no toca la instalación.
 
 ```bash
 make check
 ```
 
-**5. Instalar los programas.** Van a `/usr/local/bin`; la interfaz web, las cartas y la base de datos, a `/opt/Wefax`.
+**5. Instalar los programas.** *(con `sudo`)* Van a `/usr/local/bin`; la interfaz web, las cartas y la base de datos, a `/opt/Wefax`.
 
 ```bash
 sudo make install
 ```
 
-**6. Montar los servicios.** Toma como usuario el que ejecuta `sudo`. Si trabaja como `root` directamente, indíquelo con `--usuario <nombre>` (no puede ser `root`).
+**6. Montar los servicios.** *(con `sudo`)* Toma como usuario el que ejecuta `sudo`. Si trabaja como `root` directamente, indíquelo con `--usuario <nombre>` (no puede ser `root`).
 
 ```bash
 sudo sh tools/instalar-servicios.sh
@@ -149,7 +160,7 @@ sudo ufw allow from 192.168.0.0/16 to any port 8081 proto tcp
 
 ### Actualizar
 
-Desde la carpeta del código, con el usuario dueño de esa carpeta (o con el botón de la página: véase más abajo):
+Desde la carpeta del código y **con su usuario** (el dueño de esa carpeta), no como `root`; solo `make install` y el reinicio llevan `sudo`. O con el botón de la página: véase más abajo.
 
 ```bash
 cd /opt/wefax-src
@@ -168,7 +179,7 @@ La versión instalada se lee bajo el nombre, en la cabecera, y con `curl -s http
 
 ### Si el código está en otra carpeta
 
-Las instalaciones anteriores lo tienen en la carpeta personal (`~/Wefax`). Para llevarlo a `/opt/wefax-src` sin perder nada:
+Las instalaciones anteriores lo tienen en la carpeta personal (`~/Wefax`). Para llevarlo a `/opt/wefax-src` sin perder nada, con su usuario (no como `root`: `~` sería `/root`):
 
 ```bash
 sudo mv ~/Wefax /opt/wefax-src
@@ -179,6 +190,8 @@ sudo sh tools/instalar-servicios.sh
 La última orden anota la carpeta nueva para el botón de actualizar de la página. Los datos de `/opt/Wefax` no se tocan.
 
 ### Desinstalar
+
+Con su usuario, desde la carpeta del código; las dos órdenes llevan `sudo`.
 
 ```bash
 sudo sh tools/instalar-servicios.sh --quitar     # para y retira los servicios
