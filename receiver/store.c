@@ -141,6 +141,10 @@ int store_setting_valid(const char *name, const char *value)
     if (strcmp(name, "share.url") == 0)
         return value[0] == '\0' || (strncmp(value, "http://", 7) == 0 && all_of(value + 7, LETTERS DIGITS "abcdefghijklmnopqrstuvwxyz.-:", 80) && strlen(value) > 8);
     if (strcmp(name, "share.rx") == 0) return strcmp(value, "1") == 0 || strcmp(value, "2") == 0;
+    /* updating from the page: tell when there is a newer version, install it by itself, and between which local hours */
+    if (strcmp(name, "update.notify") == 0) return strcmp(value, "on") == 0 || strcmp(value, "off") == 0;
+    if (strcmp(name, "update.mode") == 0) return strcmp(value, "manual") == 0 || strcmp(value, "auto") == 0;
+    if (strcmp(name, "update.from") == 0 || strcmp(name, "update.to") == 0) return all_of(value, DIGITS, 2) && value[0] != '\0' && atoi(value) <= 23;
     /* the frequency chosen for a station: freq.<ID> = kHz, or "auto" */
     if (strncmp(name, "freq.", 5) == 0 && all_of(name + 5, LETTERS DIGITS "_-", 16) && name[5] != '\0')
         return strcmp(value, "auto") == 0 || is_number(value, 100, 30000);
@@ -161,7 +165,8 @@ int store_set(const char *name, const char *value)
         if (sqlite3_step(st) == SQLITE_DONE) ok = 0;
         sqlite3_finalize(st);
     }
-    if (ok == 0) sqlite3_exec(db, "update config set value = cast(value as integer) + 1 where tag = 'settings_version'", NULL, NULL, NULL);
+    /* the receiver looks at the version to tune again: the settings of the update are none of its business */
+    if (ok == 0 && strncmp(name, "update.", 7) != 0) sqlite3_exec(db, "update config set value = cast(value as integer) + 1 where tag = 'settings_version'", NULL, NULL, NULL);
     sqlite3_close(db);
     return ok;
 }

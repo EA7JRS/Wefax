@@ -187,6 +187,10 @@ int main(void)
         CHECK(store_setting_valid("prop.ssn", "80") && store_setting_valid("prop.ssn", "") && !store_setting_valid("prop.ssn", "500") && store_setting_valid("prop.noise", "150") && !store_setting_valid("prop.snr", "5"), "the prediction settings");
         CHECK(store_setting_valid("space.wx", "R1S0G2T1795370000") && store_setting_valid("space.wx", "") && !store_setting_valid("space.wx", "R9S0G0T1795370000") && !store_setting_valid("space.wx", "R1S0G2") && !store_setting_valid("space.wx", "R1S0G2Tabc1234567"), "the space weather of now, as S.A.T.-APRS+ sends it");
         CHECK(store_setting_valid("prop.ssn_auto", "83") && !store_setting_valid("prop.ssn_auto", "x") && store_setting_valid("prop.ssn_date", "2026-11-22") && !store_setting_valid("prop.ssn_date", "22/11/2026"), "the sunspot number read from NOAA and its date");
+        CHECK(store_setting_valid("update.notify", "off") && store_setting_valid("update.notify", "on") && !store_setting_valid("update.notify", "1")
+              && store_setting_valid("update.mode", "auto") && store_setting_valid("update.mode", "manual") && !store_setting_valid("update.mode", "")
+              && store_setting_valid("update.from", "0") && store_setting_valid("update.to", "23") && !store_setting_valid("update.from", "24")
+              && !store_setting_valid("update.to", "") && !store_setting_valid("update.to", "3h"), "update notice, mode and window settings");
         CHECK(store_setting_valid("position", "36.53,-6.29") && store_setting_valid("position", "") && !store_setting_valid("position", "91,0") && !store_setting_valid("position", "36.5") && store_setting_valid("position_source", "manual"), "the position setting");
     }
     schedule_free();

@@ -460,6 +460,13 @@ static enum MHD_Result handler(void *cls, struct MHD_Connection *c, const char *
     }
 }
 
+/* how the schedule of the update reads its settings: 1 when the setting is there */
+static int update_setting(const char *tag, char *out, size_t out_size)
+{
+    store_get(tag, out, out_size, "");
+    return out[0] != '\0';
+}
+
 int main(int argc, char *const *argv)
 {
     struct MHD_Daemon *d;
@@ -506,6 +513,7 @@ int main(int argc, char *const *argv)
     if (d == NULL) { fprintf(stderr, "Error: the web server could not start on port %d\n", port); return 1; }
     printf("Wefax web interface on %s port %d\n", address != NULL ? address : "all addresses", port);
     fflush(stdout);
+    update_start(store_dir(), UPDATE_CONF, update_setting);
     sleep(3);
     for (;;) {
         /* the position gpsd gives goes to the settings, where the receiver reads it; not when the user chose a written one */
