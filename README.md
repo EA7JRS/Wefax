@@ -103,12 +103,12 @@ Comprobado en un equipo real (Debian 13, con la API de SDRplay y librtlsdr): com
 sudo apt install git build-essential autoconf automake zlib1g-dev libcjson-dev libsqlite3-dev libmicrohttpd-dev librtlsdr-dev libhackrf-dev curl
 ```
 
-**2. Descargar el código.** En su carpeta personal, no en `/opt/Wefax`: ahí van la interfaz instalada, las cartas y la base de datos.
+**2. Descargar el código.** En `/opt/wefax-src`, a nombre de su usuario. No en `/opt/Wefax`: esa es la carpeta de la interfaz instalada y de los datos.
 
 ```bash
-cd ~
-git clone https://github.com/EA7JRS/Wefax.git
-cd Wefax
+sudo mkdir -p /opt/wefax-src && sudo chown "$USER" /opt/wefax-src
+git clone https://github.com/EA7JRS/Wefax.git /opt/wefax-src
+cd /opt/wefax-src
 ```
 
 **3. Compilar.**
@@ -149,9 +149,10 @@ sudo ufw allow from 192.168.0.0/16 to any port 8081 proto tcp
 
 ### Actualizar
 
-Desde la carpeta donde se clonó el código:
+Desde la carpeta del código, con el usuario dueño de esa carpeta (o con el botón de la página: véase más abajo):
 
 ```bash
+cd /opt/wefax-src
 git pull
 autoreconf -i && automake --add-missing; autoreconf
 ./configure && make
@@ -164,6 +165,18 @@ Las cartas y los ajustes se conservan; `sudo make install` solo sustituye los pr
 La versión instalada se lee bajo el nombre, en la cabecera, y con `curl -s http://127.0.0.1:8081/api/about`. Si sigue saliendo la anterior, no se compiló o no se reiniciaron los servicios: `make clean && make`, `sudo make install` y reinicie los dos.
 
 **Si el código está en la propia `/opt/Wefax`** (a mano funciona, pero el botón de actualizar de la página no: véase [Actualizar desde la página](#actualizar-desde-la-página)), `git status` enseña como archivos sin seguir `Wefax.db`, `build/`, `charts/`, `itshfbc/` y `propagacion.json`: son sus datos, la interfaz instalada y VOACAP. No los borre ni use `git clean`.
+
+### Si el código está en otra carpeta
+
+Las instalaciones anteriores lo tienen en la carpeta personal (`~/Wefax`). Para llevarlo a `/opt/wefax-src` sin perder nada:
+
+```bash
+sudo mv ~/Wefax /opt/wefax-src
+cd /opt/wefax-src
+sudo sh tools/instalar-servicios.sh
+```
+
+La última orden anota la carpeta nueva para el botón de actualizar de la página. Los datos de `/opt/Wefax` no se tocan.
 
 ### Desinstalar
 
