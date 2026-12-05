@@ -237,6 +237,7 @@ Las cartas y los ajustes se conservan: la actualización solo sustituye los prog
 | `fatal: no es un repositorio git` | Está en `/opt/Wefax` (los datos), no en la carpeta del código | `cd /opt/wefax-src` |
 | `make: No hay ninguna regla para construir el objetivo 'install'` | Lo mismo: esa carpeta no tiene el código | `cd /opt/wefax-src` |
 | `fatal: detected dubious ownership` | Está como `root` en una carpeta de su usuario | Salga de root (`exit`) y repita con su usuario |
+| *Buscar actualización* dice «el servidor respondió 500», o no se guardan mensajes o ajustes | Se instaló desde una sesión de root y `/opt/Wefax` quedó a nombre de `root`: el servicio, que corre con su usuario, no puede escribir | `ls -ld /opt/Wefax` lo enseña. Arreglo: `sudo chown $USER /opt/Wefax /opt/Wefax/charts` (o `sudo sh tools/instalar-servicios.sh` desde la carpeta del código). En adelante, instale con su usuario y `sudo`: los instaladores avisan si se lanzan desde una sesión de root |
 | `sudo: tools/instalar-servicios.sh: command not found` | Falta `sh` delante (en versiones antiguas el guion no era ejecutable) | `sudo sh tools/instalar-servicios.sh` |
 | Sigue saliendo la versión anterior | No se reiniciaron los servicios, o el navegador guarda la página vieja | Paso 6 y Ctrl+F5; si no, `make clean && make` y repita desde el 4 |
 | `git pull` dice que hay cambios locales | Se tocó algún archivo del código | `git status` los enseña; `git stash` los aparta |
