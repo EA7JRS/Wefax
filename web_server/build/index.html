@@ -102,6 +102,15 @@
     </section>
 
     <section id="vista-estaciones" aria-label="Estaciones" hidden>
+      <p class="nota" id="posicion-resumen"></p>
+      <p class="nota">Elija las estaciones que quiere recibir. La frecuencia «automática» sigue una regla sencilla: de noche en el camino, la más baja; de día, la más alta; en el crepúsculo, la de en medio. Es una orientación, no una previsión de propagación: si otra llega mejor, elíjala. Sin posición se usa la de en medio. En onda corta la distancia no decide si una estación se recibe. Con VOACAP instalado (pestaña Receptor) la automática es la de mayor fiabilidad a esa hora, y cada frecuencia enseña sus 24 horas UTC.</p>
+      <div class="tarjetas" id="estaciones"></div>
+      <p class="aviso" id="estado-estaciones" hidden></p>
+      <p class="nota" id="fuente-estaciones"></p>
+    </section>
+
+    <section id="vista-receptor" aria-label="Receptor" hidden>
+      <p class="nota">El receptor usa un equipo SDRplay, RTL-SDR o HackRF One, o un KiwiSDR de la red, y sigue el horario de las estaciones elegidas. Los cambios se aplican solos en unos segundos.</p>
       <div class="tarjeta" id="tarjeta-posicion">
         <h2>Mi posición</h2>
         <p class="nota">Con la posición, las estaciones se ordenan por distancia y la frecuencia «automática» se elige según sea de día o de noche en el camino hasta cada una.</p>
@@ -113,15 +122,8 @@
           <button type="submit" class="boton">Guardar</button>
         </form>
         <p class="nota" id="posicion-actual"></p>
+        <p class="aviso" id="estado-posicion" hidden></p>
       </div>
-      <p class="nota">Elija las estaciones que quiere recibir. La frecuencia «automática» sigue una regla sencilla: de noche en el camino, la más baja; de día, la más alta; en el crepúsculo, la de en medio. Es una orientación, no una previsión de propagación: si otra llega mejor, elíjala. Sin posición se usa la de en medio. En onda corta la distancia no decide si una estación se recibe. Con VOACAP instalado (pestaña Receptor) la automática es la de mayor fiabilidad a esa hora, y cada frecuencia enseña sus 24 horas UTC.</p>
-      <div class="tarjetas" id="estaciones"></div>
-      <p class="aviso" id="estado-estaciones" hidden></p>
-      <p class="nota" id="fuente-estaciones"></p>
-    </section>
-
-    <section id="vista-receptor" aria-label="Receptor" hidden>
-      <p class="nota">El receptor usa un equipo SDRplay, RTL-SDR o HackRF One, o un KiwiSDR de la red, y sigue el horario de las estaciones elegidas. Los cambios se aplican solos en unos segundos.</p>
       <div class="tarjetas" id="receptor"></div>
       <p class="aviso" id="estado-receptor" hidden></p>
       <p class="nota">Un equipo solo lo puede usar un programa a la vez. Si el receptor dice «sin equipo», puede estar desconectado o en uso por otro programa (por ejemplo, SDRconnect o SDR++): se sigue intentando cada 15 segundos. Esta página no tiene contraseña: solo en una red de confianza.</p>

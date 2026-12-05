@@ -2,6 +2,11 @@
 
 Las entradas dicen también qué se probó y qué no.
 
+## Sin publicar
+
+- **«Mi posición» pasa a Configuración**: la tarjeta para usar la posición del GPS o escribir una estaba en Estaciones; ahora está arriba de la pantalla de ajustes (pestaña Receptor, el botón de la rueda). En Estaciones queda una línea que dice qué posición se usa. Probado en el navegador con la página servida aparte.
+- Los guiones de `tools/` son ejecutables: `sudo tools/instalar-servicios.sh` funciona también sin `sh`.
+
 ## [0.8.0] - 2026-12-04
 
 - **Ganancia del SDRplay en la página** (Receptor): paso de reducción de la ganancia de RF (antes fijo en 2) y ganancia de FI automática o fija (`rx.lna`, `rx.ifgr`, `-G`, `-R`). El estado enseña la reducción que el equipo dice aplicar. Si no admite el paso elegido, arranca con el de serie y lo dice. La toma de antena A / B / C del RSPdx y el RSPdx-R2 y el bias T ya estaban.

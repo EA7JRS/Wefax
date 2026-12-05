@@ -41,7 +41,7 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 | Guarda las cartas | Imágenes PNG con su fecha, estación, frecuencia y título; lista en una base de datos SQLite |
 | Interfaz web | Con la cabecera de la WebUI de APRS LoRa+ (logotipo, versión bajo el nombre y raya de color), botón de pantalla completa y [actualización desde la propia página](#actualizar-desde-la-página). Cartas recibidas con visor, carta en curso, horario de las próximas 24 horas con casilla por emisión, estaciones y ajustes del receptor. Claro, oscuro y noche; español e inglés. Sin contraseña: solo en una red de confianza |
 | Solo onda corta | No recibe imágenes de satélite: el WEFAX de los geoestacionarios ya no se emite y lo que hay hoy (LRPT, HRIT) es digital, otro sistema |
-| Posición propia | La del GPS (gpsd, como Navtex) o la que se escriba. Con ella las estaciones salen por distancia, con su rumbo, y la frecuencia «automática» se elige según sea de día o de noche en el camino |
+| Posición propia | La del GPS (gpsd, como Navtex) o la que se escriba, en Configuración (el botón de la rueda). Con ella las estaciones salen por distancia, con su rumbo, y la frecuencia «automática» se elige según sea de día o de noche en el camino |
 | Ayuda para leer la carta | Isobaras, viento, frentes, tipos de carta y escala Beaufort, en la pestaña Cartas |
 | Predicción de propagación | Con VOACAP instalado (opcional), calcula para cada estación, frecuencia y hora la fiabilidad del circuito hasta su posición, elige con ella la frecuencia y la enseña en 24 horas. Sin él, sigue la regla de día y noche |
 | Descodifica grabaciones | Para probar y para repasar una recepción dudosa |

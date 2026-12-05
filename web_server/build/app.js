@@ -201,6 +201,8 @@
     $('usar-gps').checked = ajuste('position_source', 'gps') === 'gps';
     if (!p) a.textContent = tr('Sin posición: escríbala aquí si no hay GPS.');
     else a.textContent = (ajuste('position_source', 'gps') === 'gps' && g ? tr('En uso: la del GPS, ') : tr('En uso: la escrita, ')) + coma(p.lat, 2) + ', ' + coma(p.lon, 2) + ' (' + localizador(p) + ').';
+    // En Estaciones solo se dice cuál se usa: se cambia en Configuración
+    $('posicion-resumen').textContent = (p ? tr('Mi posición: ') + coma(p.lat, 2) + ', ' + coma(p.lon, 2) + ' (' + localizador(p) + '). ' : tr('Sin posición. ')) + tr('Se cambia en Configuración (el botón de la rueda).');
   }
 
   // ---- estado
@@ -573,18 +575,19 @@
       ['cartas', 'horario', 'estaciones', 'receptor', 'acerca'].forEach(function (n) { $('vista-' + n).hidden = n !== v; });
       if (v === 'horario') pintarHorario();
       if (v === 'estaciones') pintarEstaciones();
+      if (v === 'receptor') pintarPosicion();
       try { history.replaceState(null, '', '#' + v); } catch (e) { /* da igual */ }
     });
   });
   $('usar-gps').addEventListener('change', function () {
-    guardar('position_source', $('usar-gps').checked ? 'gps' : 'manual', 'estado-estaciones').then(pintarEstaciones);
+    guardar('position_source', $('usar-gps').checked ? 'gps' : 'manual', 'estado-posicion').then(pintarEstaciones);
   });
   $('form-posicion').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var p = leerPosicion($('posicion').value);
-    if (!p) { avisar('estado-estaciones', false, tr('No entiendo esa posición. Ejemplos: 36.53, -6.29 o IM66uq.')); return; }
+    if (!p) { avisar('estado-posicion', false, tr('No entiendo esa posición. Ejemplos: 36.53, -6.29 o IM66uq.')); return; }
     ajustes.position_source = 'manual';
-    enviar('/api/settings/position_source/manual').then(function () { return guardar('position', p.lat.toFixed(2) + ',' + p.lon.toFixed(2), 'estado-estaciones'); })
+    enviar('/api/settings/position_source/manual').then(function () { return guardar('position', p.lat.toFixed(2) + ',' + p.lon.toFixed(2), 'estado-posicion'); })
       .then(function () { $('posicion').value = ''; pintarEstaciones(); });
   });
   $('filtro-texto').addEventListener('input', function (e) { filtro.texto = e.target.value; pintarCartas(); });
@@ -652,7 +655,7 @@
     b.addEventListener('click', function () { I18N.poner(otro); });
   })();
 
-  // Configuración: atajo de la cabecera a la pantalla de ajustes (Receptor)
+  // Configuración: atajo de la cabecera a la pantalla de ajustes (Receptor, con la posición arriba)
   (function () {
     var b = $('ajustes-boton');
     b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></svg>';
