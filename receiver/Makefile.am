@@ -26,4 +26,9 @@ wefaxdir = /opt/Wefax
 install-data-hook:
 	$(MKDIR_P) $(DESTDIR)$(wefaxdir)/charts
 	@chmod 775 $(DESTDIR)$(wefaxdir) $(DESTDIR)$(wefaxdir)/charts
-	@if [ -n "$$SUDO_USER" ] && [ -z "$(DESTDIR)" ]; then chown "$$SUDO_USER" $(wefaxdir) $(wefaxdir)/charts; fi
+	@# in a root session there is no SUDO_USER: then, the user tools/instalar-servicios.sh noted down
+	@if [ -z "$(DESTDIR)" ]; then \
+	  U="$$SUDO_USER"; \
+	  if [ -z "$$U" ] || [ "$$U" = root ]; then U="$$(sed -n 's/^USUARIO=//p' /usr/local/share/wefax/actualizar.conf 2>/dev/null | head -1)"; fi; \
+	  if [ -n "$$U" ] && id "$$U" >/dev/null 2>&1; then chown "$$U" $(wefaxdir) $(wefaxdir)/charts; fi; \
+	fi

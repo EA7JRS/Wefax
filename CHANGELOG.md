@@ -4,6 +4,7 @@ Las entradas dicen también qué se probó y qué no.
 
 ## Sin publicar
 
+- **`make install` en una sesión de root** (sin `sudo`): la carpeta de datos queda para el usuario que anotó `tools/instalar-servicios.sh`, no para root. Con la carpeta a nombre de root la página no podía dejar la petición y *Buscar actualización* contestaba «el servidor respondió 500».
 - **Actualización: aviso y modo automático, como en la WebUI del iGate**: en la tarjeta *Actualización* de Configuración, *Avisar cuando haya una versión nueva* (de serie) y modo *Manual* / *Automática* con franja horaria (de serie 03:00 a 05:00, hora local). El servidor web mira solo a los dos minutos de arrancar y cada seis horas, lo dice arriba en Cartas y, en automático, instala dentro de la franja con el reloj en hora, una sola vez por versión. Ajustes `update.notify`, `update.mode`, `update.from`, `update.to`. Probado el planificador (43 comprobaciones de `test_update`) y la página en Chrome sin cabeza con un servidor de pega; sin probar en un equipo con systemd.
 - **Aspecto automático de serie**: quien no haya elegido aspecto ve la página clara de día y oscura de noche, por el sol en la posición del receptor (sin posición, clara de 8 a 20 h). Antes, de serie, seguía al sistema. Quien ya eligió uno lo conserva.
 - **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
