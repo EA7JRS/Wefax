@@ -15,7 +15,8 @@ Las entradas dicen también qué se probó y qué no.
 - README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/wefax-src` y los fallos corrientes.
 - **Todo lo que se ajusta, en el botón de la rueda**: desaparecen de la cabecera las pestañas Receptor y Acerca de. La rueda (Configuración) abre una sola pantalla con el equipo, lo que se recibe, la predicción de propagación, «Mi posición» (antes en Estaciones; allí queda una línea que dice cuál se usa) y, al final, Acerca de con la tarjeta de actualización. La cabecera queda en Cartas, Horario y Estaciones. Las direcciones `#receptor` y `#acerca` de antes llevan a Configuración. Probado en el navegador con la página servida aparte; las capturas del README son las de antes.
 - Los guiones de `tools/` son ejecutables: `sudo tools/instalar-servicios.sh` funciona también sin `sh`.
-- **Probado:** `make check`, 266 comprobaciones (43 del planificador de la actualización, nuevas). **Sin probar en un equipo con systemd**: la actualización automática ni el ayudante `wefax-update`. Las capturas del README son de antes de la 0.9.0.
+- **Probado:** `make check`, 266 comprobaciones (43 del planificador de la actualización, nuevas). **Sin probar en un equipo con systemd**: la actualización automática ni el ayudante `wefax-update`.
+- **Capturas del README rehechas** con la 0.9.0: el servidor web real con la carta de prueba del proyecto (`test/make_recording.c`, descodificada por `wefaxreceiver`), guardada con el título «MUESTRA»; nada recibido del aire. README al día con la cabecera, Configuración en la rueda y el modo Nocturno.
 
 ## [0.8.0] - 2026-12-04
 

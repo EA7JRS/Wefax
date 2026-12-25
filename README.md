@@ -22,11 +22,17 @@ Wefax · © 2026 Manuel - EA7JRS · GPL-3.0-or-later · parte del ecosistema APR
 
 ![Cartas recibidas](docs/img/web_cartas.png)
 
-*Las tres cartas son la carta de prueba de arriba, y el estado del receptor y la posición del GPS están puestos a mano para la captura: nada de eso se recibió del aire.*
+*Las tres cartas son la carta de prueba de arriba, descodificada por `wefaxreceiver` y guardada con el título «MUESTRA» para la captura; el receptor no estaba en marcha. Nada de eso se recibió del aire.*
 
 ![Horario de las próximas 24 horas](docs/img/web_horario.png)
 
 ![Estaciones](docs/img/web_estaciones.png)
+
+La cabecera es la de la WebUI de APRS LoRa+, con la versión debajo del nombre. Tiene las pestañas **Cartas**, **Horario** y **Estaciones** y, a la derecha, cuatro botones:
+- pantalla completa;
+- **Configuración** (la rueda): el equipo, lo que se recibe, la predicción de propagación, «Mi posición» y, al final, Acerca de con la tarjeta de actualización;
+- **Aspecto**: Automático (de serie: claro de día y oscuro de noche, por el sol en la posición del receptor), Claro, Oscuro o Nocturno, este con la paleta táctica de S.A.T.-APRS+ (ámbar, rojo, verde o azul nocturno), como en Navtex;
+- idioma, español o inglés.
 
 ## Qué hace
 
