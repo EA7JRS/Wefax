@@ -557,7 +557,7 @@ La interfaz no tiene contraseña: está pensada para la red local o la de a bord
 | La carta | 8 a 20 min | Líneas a 120 por minuto (también 60, 90 y 240), de 1810 puntos con el índice 576 |
 | Tono de parada | 5 s | Alternancia a 450 Hz, y después 10 s de negro |
 
-Son las características del Manual del Sistema Mundial de Telecomunicación de la OMM (n.º 386, parte III, apartado 5). Más en [docs/NORMAS.md](docs/NORMAS.md).
+Son las características del Manual del Sistema Mundial de Telecomunicación de la OMM (n.º 386, parte III, apartado 5). Más en [docs/NORMAS.md](docs/NORMAS.md). No hay norma europea de ETSI para receptores de radiofacsímil; la de equipo de a bordo es la ISO 9876:2015, que no se ha leído (es de pago) y contra la que Wefax no está ensayado.
 
 ## Créditos y licencia
 

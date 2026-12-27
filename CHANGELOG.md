@@ -4,6 +4,8 @@ Las entradas dicen también qué se probó y qué no.
 
 ## Sin publicar
 
+- Documentación: `docs/NORMAS.md` tiene un apartado «Normas de equipo»: ETSI no tiene norma de receptores de radiofacsímil, y la de equipo de a bordo es la ISO 9876:2015 (no leída). Sin cambios de funcionamiento.
+
 ## [0.9.0] - 2026-12-25
 
 - **Aspecto: modo Nocturno con la paleta táctica de S.A.T.-APRS+**: el antiguo «Noche» (rojo sobre negro) pasa a «Nocturno», con los mismos tonos de baja luminosidad que la consola de S.A.T.-APRS+ en ámbar (de serie), rojo, verde y azul nocturno; el color se elige en el propio menú Aspecto y se recuerda en el navegador. El menú queda en Automático, Claro, Oscuro y Nocturno, como en S.A.T.-APRS+: el modo «Sistema» desaparece y quien lo tenía pasa a Automático.
