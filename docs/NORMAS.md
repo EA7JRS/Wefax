@@ -1,6 +1,6 @@
 # Normas y reglamentos que contempla Wefax
 
-© 2026 Manuel - EA7JRS · versión 0.6.0 · comprobado el 22 de noviembre de 2026
+© 2026 Manuel - EA7JRS · versión 0.9.0 · comprobado el 22 de noviembre de 2026; las normas de equipo, el 27 de diciembre de 2026
 
 Este documento dice qué normas describen el radiofacsímil meteorológico por onda corta, qué parte de ellas aplica el programa y cuáles **no** tienen que ver, aunque a veces se citen. Wefax es una ayuda: no está homologado ni ensayado contra ninguna norma.
 
@@ -45,6 +45,15 @@ Se consultaron porque se citan a veces junto al radiofacsímil, y no son de apli
 | Documento de la OMM «Distribución de los datos procedentes de satélites meteorológicos» (UIT, seminario de Manta) | Difusión por satélite; el WEFAX que describe es también el de satélite, ya sustituido por LRIT |
 | Recomendación UIT-T G.343 | Sistemas telefónicos de portadoras de 4 MHz en pares coaxiales |
 | Manual de la UIT-R «Utilización del espectro radioeléctrico en meteorología» | Satélites meteorológicos, radiosondas, radares y teledetección. Su apartado 2.2.2.3, «Facsímil meteorológico (WEFAX)», es el de satélite geoestacionario; no trata las emisiones de facsímil por onda corta para buques |
+
+## Normas de equipo
+
+Consultado el 27 de diciembre de 2026:
+
+| Norma | De qué trata | Con el programa |
+| :--- | :--- | :--- |
+| Catálogo de ETSI ([etsi.org/deliver](https://www.etsi.org/deliver/)) | Normas europeas de equipos de radio | No se ha encontrado ninguna de receptores de radiofacsímil. La de NAVTEX (EN 300 065) no trata el facsímil |
+| ISO 9876:2015, «Ships and marine technology — Marine facsimile receivers for meteorological charts» | Construcción, funcionamiento, ensayos de tipo e inspección del receptor de facsímil de a bordo para las cartas emitidas según el Manual n.º 386 de la OMM, parte III-5 | **No leída** (es de pago); solo se conoce su alcance. Wefax no está ensayado contra ella |
 
 ## Lo que no se aplica o no se cumple
 
